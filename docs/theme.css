@@ -1,4 +1,4 @@
-/* Shared look for every page in site/: cream + orange, square corners, warm grain,
+/* Shared look for every page in docs/: cream + orange, square corners, warm grain,
    and the key-table style used by the regions update-keybindings.sh generates.
    Page-specific layout stays in each page's own <style>. */
 :root {

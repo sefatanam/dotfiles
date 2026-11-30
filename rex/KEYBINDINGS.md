@@ -1,5 +1,7 @@
 # tmux → Rex
 
+The full generated key table is on the [keybindings page](../docs/keybindings.html#layer-2b) and the [wiki](../docs/index.html#rex).
+
 [`init.lua`](./init.lua) turns your tmux setup (`tmux/.tmux.conf`) and the Ghostty keys that drove it into Rex bindings. It's on now: `~/.config/rex` is a symlink to this folder.
 
 After changing it, run `rex config check && rex config reload`, or press `Ctrl+A r`.
@@ -99,11 +101,13 @@ Because Rex takes these keys, programs no longer get them, as with vim-tmux-navi
 
 Rex keeps its look in the app's own settings. `init.lua` can't set those directly, so it has an action that applies your Ghostty values to them. Run it once from the palette (**Apply Ghostty Look**) or with `rex do apply_ghostty_look`. It sets the following:
 
-- Font JetBrainsMono NFP at 15, ligatures off, font smoothing on
+- Font JetBrainsMono Nerd Font Propo (Ghostty calls it `JetBrainsMono NFP`; Rex needs the full name) at 15, ligatures off, font smoothing on
 - Themes Rose Pine (dark) and zenbones-zenwritten-light (light)
 - Block cursor that doesn't blink, copy on select, Display P3
 - Prefer generated titles: each tab and pane is named after the program running in it (nvim, lazygit, claude…), like tmux's `automatic-rename`
 - Inactive panes not faded. Focus follows mouse is turned **off**, so moving the trackpad never changes the focused pane
+
+One setting isn't in the action: pane headers. Set Settings › Interface › Panes › **Pane header behavior** to *Always show* to get a title bar on every pane with its running program.
 
 `Cmd+C`/`Cmd+V` are already Rex defaults. Padding, line height, transparency and scrollback size aren't included. Set those in Rex Settings if you want them.
 

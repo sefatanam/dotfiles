@@ -1,9 +1,9 @@
 #!/bin/bash
-# Regenerate the generated regions of the pages in site/ from the tracked configs.
+# Regenerate the generated regions of the pages in docs/ from the tracked configs.
 #
-# Six sources: AeroSpace, tmux, Ghostty, Alacritty, Neovim, zsh. Each owns one region,
+# Seven sources: AeroSpace, tmux, Rex, Ghostty, Alacritty, Neovim, zsh. Each owns one region,
 # and every page that carries that region's fences gets the same body
-# (site/keybindings.html has all six; site/wiki.html has one per tool panel), fenced by
+# (docs/keybindings.html has all seven; docs/index.html has one per tool panel), fenced by
 #   <!-- BEGIN GENERATED:<source> -->  ...  <!-- END GENERATED:<source> -->
 # Only the text between the fences is ever rewritten; everything outside is yours.
 #
@@ -37,17 +37,17 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # replace_region in --check mode without going through main().
 # DOCS is a colon-separated list of pages; DOC (a single page) is still honoured.
 CHECK_ONLY="${CHECK_ONLY:-0}"
-DOCS="${DOCS:-${DOC:-$REPO_ROOT/site/keybindings.html:$REPO_ROOT/site/wiki.html}}"
+DOCS="${DOCS:-${DOC:-$REPO_ROOT/docs/keybindings.html:$REPO_ROOT/docs/index.html}}"
 
 usage() {
     cat <<EOF
 Usage: update-keybindings.sh [--check]
 
-  --check     Verify the pages in site/ match the configs, changing nothing.
+  --check     Verify the pages in docs/ match the configs, changing nothing.
               Exits 1 if it is stale, or if a source could not be read.
   --help, -h  Show this message.
 
-With no arguments every generated region in site/ is rewritten in place.
+With no arguments every generated region in docs/ is rewritten in place.
 EOF
 }
 
@@ -93,6 +93,20 @@ mktmp() { local f; f="$(mktemp "$WORKDIR/kb.XXXXXX")" || return 1; printf -v "$1
 classify() {
     local c; c="$(printf '%s' "$(printf '%s' "$1" | tr 'A-Z' 'a-z')")"
     case "$c" in
+        # Rex action names (rex/init.lua) are dotted and specific, so they are matched
+        # first and can't be caught by the generic verbs further down.
+        *pane.split*)                                                 echo "Split" ;;
+        *pane.resize*|*resize_repeat*|*pane.zoom*|*pane.balance*)    echo "Resize" ;;
+        *copy_mode*|*pane.paste*)                                     echo "Copy mode & buffers" ;;
+        *pane.send_key*)                                              echo "Multiplexer pass-through" ;;
+        *pane.focus*|*tab.next*|*tab.previous*|*tab.goto*|*pane.go_to*|*tmux-navigator*)
+                                                                    echo "Focus & navigate" ;;
+        *pane.move*|*tab.move*)                                       echo "Move & swap" ;;
+        *pane.float*|*minimize_all_floating*)                         echo "Popups & launchers" ;;
+        *client.mode.*)                                               echo "Switch mode" ;;
+        *config.reload*)                                              echo "Reload & session persistence" ;;
+        *palette*)                                                    echo "Command prompt" ;;
+        *pane.close*|*tab.close*|*vpn_stop*)                          echo "Detach & buffers" ;;
         *split-window*|*split_vertical*|*split_horizontal*|*new-pane*) echo "Split" ;;
         *resize-pane*|*resize_mode*|*toggle-zoom*)                  echo "Resize" ;;
         *copy-mode*|*paste-buffer*|*copy-pane*|*send-keys*)          echo "Copy mode & buffers" ;;
@@ -470,6 +484,85 @@ render_zsh_rows() {
     '
 }
 
+render_rex_rows() {
+    local f="$REPO_ROOT/rex/init.lua"
+    command -v nvim >/dev/null 2>&1 || return 1
+    [ -f "$f" ] || return 1
+
+    # init.lua is Lua that builds its keymap with loops (Prefix 1-9, the resize mode,
+    # Ctrl+H/J/K/L), so it is executed rather than parsed: Neovim's built-in LuaJIT runs
+    # it against a stub `rex` table that records every rex.bind. The stub never talks
+    # to a Rex server, so the table reflects the file, not whatever the running server
+    # last loaded (the same reason tmux is introspected on a private socket).
+    #   key <TAB> action and args <TAB> prefix | global | <mode name>
+    local stub="$WORKDIR/rex-keymap.lua"
+    cat > "$stub" <<'LUA'
+local path = arg[1]
+package.path = (path:match("^(.*)/") or ".") .. "/?.lua;" .. package.path
+local src = {}
+for l in io.lines(path) do src[#src + 1] = l end
+
+local noop = setmetatable({}, { __index = function(t) return t end, __call = function(t) return t end })
+local titles, order, binds = {}, {}, {}
+
+-- A Lua function binding has no action name, so describe it with the first line of
+-- the nearest comment block above the rex.bind call.
+local function comment_above(line)
+  local i, first = line - 1, nil
+  while i > 0 and i >= line - 8 and not src[i]:match("^%s*%-%-") do i = i - 1 end
+  while i > 0 and src[i]:match("^%s*%-%-") do first = src[i]; i = i - 1 end
+  if not first then return "lua function" end
+  first = first:gsub("^%s*%-%-+%s*", "")
+  if #first > 60 then first = first:sub(1, 57) .. "..." end
+  return first
+end
+
+local function fmt(v)
+  if type(v) == "table" then
+    local parts = {}
+    for _, x in ipairs(v) do parts[#parts + 1] = tostring(x) end
+    return table.concat(parts, " ")
+  end
+  return tostring(v)
+end
+
+rex = setmetatable({
+  bind = function(key, target, args)
+    local what
+    if type(target) == "function" then
+      what = comment_above(debug.getinfo(2, "l").currentline)
+    else
+      what = target
+      local keys = {}
+      for k in pairs(args or {}) do if k ~= "label" then keys[#keys + 1] = k end end
+      table.sort(keys)
+      for _, k in ipairs(keys) do what = what .. " " .. k .. "=" .. fmt(args[k]) end
+      if #keys == 0 and titles[target] then what = what .. " (" .. titles[target] .. ")" end
+    end
+    if not binds[key] then order[#order + 1] = key end
+    binds[key] = what
+  end,
+  unbind = function(key) if type(key) == "string" then binds[key] = nil end end,
+  action = function(t) if type(t) == "table" and t.name then titles[t.name] = t.title end end,
+  layout = { block = function(t) return t end, horizontal = function() return {} end,
+             vertical = function() return {} end },
+}, { __index = function() return noop end })
+
+dofile(path)
+
+for _, key in ipairs(order) do
+  local what = binds[key]
+  if what then
+    local mode, k = "global", key
+    if key:match("^ctrl%+a>") then mode, k = "prefix", key:gsub("^ctrl%+a>", "")
+    elseif key:match("^[%w_-]+/") then mode, k = key:match("^([%w_-]+)/(.*)$") end
+    io.stdout:write(k, "\t", what, "\t", mode, "\n")
+  end
+end
+LUA
+    nvim -l "$stub" "$f" 2>/dev/null
+}
+
 # ---------------------------------------------------------------------------
 # Region rewriting
 # ---------------------------------------------------------------------------
@@ -557,6 +650,7 @@ if [ -z "${KEYBINDINGS_TESTING:-}" ]; then
     echo "🔄 Refreshing generated keybinding regions…"
     process aerospace   "Action"        "Mode"   "mode"   render_aerospace_rows
     process tmux        "Command"       "Source" "source" render_tmux_rows
+    process rex         "Action"        "Mode"   "mode"   render_rex_rows
     process ghostty     "Value"         "-"      ""       render_ghostty_rows
     process alacritty   "Action"        "-"      ""       render_alacritty_rows
     process nvim        "Action"        "Mode"   "mode"   render_nvim_rows
@@ -570,9 +664,9 @@ if [ -z "${KEYBINDINGS_TESTING:-}" ]; then
             die "$SKIPPED source(s) could not be read - the pages were not verified against them"
         fi
         if [ "$STATUS" -eq 0 ]; then
-            ok "site/ pages are up to date"
+            ok "docs/ pages are up to date"
         else
-            die "site/ pages are stale - run ./update-keybindings.sh"
+            die "docs/ pages are stale - run ./update-keybindings.sh"
         fi
     else
         # A write that could not complete every region must not report success: a

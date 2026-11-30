@@ -146,8 +146,8 @@ fi
 
 rm -rf "$dot_root" "$dot_target"
 
-# --- 5. The site/ pages are not stale w.r.t. the configs they document --------------
-# The generated regions of site/keybindings.html and site/wiki.html come from the tracked configs. --check
+# --- 5. The docs/ pages are not stale w.r.t. the configs they document --------------
+# The generated regions of docs/keybindings.html and docs/index.html come from the tracked configs. --check
 # regenerates in memory and diffs, so this never modifies the repo. ----------------
 
 # `set -e` would abort on the failing command substitution, so capture the status
@@ -156,9 +156,9 @@ keybindings_check_exit=0
 keybindings_check_out="$("$ROOT/update-keybindings.sh" --check 2>&1)" || keybindings_check_exit=$?
 
 if [ "$keybindings_check_exit" -eq 0 ]; then
-    ok "site/ pages match the configs they document"
+    ok "docs/ pages match the configs they document"
 else
-    bad "site/ pages are stale - run ./update-keybindings.sh"
+    bad "docs/ pages are stale - run ./update-keybindings.sh"
     # grep exits 1 when the stale source printed no warning, which under `set -e`
     # + pipefail would abort the run before the summary. Guard both ends.
     printf '%s\n' "$keybindings_check_out" | { grep '⚠️' || true; } | sed 's/^/     /'

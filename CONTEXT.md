@@ -2,7 +2,7 @@
 
 Glossary of the keybinding vocabulary used across this repo. Deliberately abstract:
 these are *concepts*, not per-tool facts. Tool-specific naming quirks and bindings live in
-[site/keybindings.html](site/keybindings.html), not here — keeping this file free of implementation
+[docs/keybindings.html](docs/keybindings.html), not here — keeping this file free of implementation
 detail is what stops it turning into a second, worse copy of the keybindings reference.
 
 ## chord
@@ -40,7 +40,7 @@ and which bindings apply depends on the mode you are in.
 
 A window or pane divided into two regions. Orientation is described differently by
 different tools, and the terms often invert between them — see the Gotchas section of
-[site/keybindings.html](site/keybindings.html) rather than assuming.
+[docs/keybindings.html](docs/keybindings.html) rather than assuming.
 
 ## inherited keymap
 

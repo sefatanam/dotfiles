@@ -157,6 +157,11 @@
       <span class="t-desc">Panes, windows, sessions and popups. Saves sessions across restarts.</span>
       <span class="t-keys">Prefix: Ctrl + A</span>
     </button>
+    <button class="tile" type="button" data-tool="rex" aria-controls="rex" aria-expanded="false">
+      <span class="t-role">Terminal + multiplexer</span><span class="t-name">Rex</span>
+      <span class="t-desc">Terminal and multiplexer in one app. Uses my tmux keys and popups.</span>
+      <span class="t-keys">Prefix: Ctrl + A</span>
+    </button>
     <button class="tile" type="button" data-tool="nvim" aria-controls="nvim" aria-expanded="false">
       <span class="t-role">Editor</span><span class="t-name">Neovim</span>
       <span class="t-desc">LazyVim with my own keymaps, LSP and AI agents.</span>
@@ -169,13 +174,13 @@
     </button>
     <button class="tile" type="button" data-tool="git" aria-controls="git" aria-expanded="false">
       <span class="t-role">Version control</span><span class="t-name">git + lazygit</span>
-      <span class="t-desc">SSH-signed commits, delta diffs, and a lazygit popup in tmux.</span>
+      <span class="t-desc">SSH-signed commits, delta diffs, and a lazygit popup in tmux or Rex.</span>
       <span class="t-keys">No custom keys</span>
     </button>
     <button class="tile" type="button" data-tool="workmux" aria-controls="workmux" aria-expanded="false">
       <span class="t-role">Worktrees</span><span class="t-name">workmux</span>
-      <span class="t-desc">One git worktree per task, each in its own tmux window.</span>
-      <span class="t-keys">No custom keys</span>
+      <span class="t-desc">One git worktree per task, each in its own tmux window or Rex tab.</span>
+      <span class="t-keys">Rex: Ctrl + A, Ctrl + B</span>
     </button>
   </div>
 
@@ -345,7 +350,7 @@
         <div class="facts">
           <div class="fact"><h4>What I set</h4><ul>
             <li>Rose Pine in dark mode, Zenbones in light mode.</li>
-            <li>ShureTechMono Nerd Font, size 16, no ligatures.</li>
+            <li>JetBrainsMono Nerd Font (NFP), size 15, no ligatures.</li>
             <li>Hidden title bar. Copies text when you select it.</li>
             <li>Transparent mode is turned on or off by the <code>transparency</code> command.</li>
           </ul></div>
@@ -420,9 +425,11 @@
 <tr data-decl="inherited"><td class="k"><kbd>M-n</kbd></td><td class="w">next-window -a</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-p</kbd></td><td class="w">previous-window -a</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>Right</kbd></td><td class="w">select-pane -R</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>T</kbd></td><td class="w">command-prompt -I "#T" { select-pane -T "%%" }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>Up</kbd></td><td class="w">select-pane -U</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="inherited"><td class="k"><kbd>\'</kbd></td><td class="w">command-prompt -T window-target -p index { select-window -t ":%%" }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>\'</kbd></td><td class="w">command-prompt -p index { select-window -t ":%%" }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>\;</kbd></td><td class="w">last-pane</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>g</kbd></td><td class="w">switch-client -T move</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>h</kbd></td><td class="w">select-pane -L</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>k</kbd></td><td class="w">select-pane -U</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>l</kbd></td><td class="w">select-pane -R</td><td class="s"><span class="tag declared">declared</span></td></tr>
@@ -442,6 +449,8 @@
 <thead><tr><th scope="col">Key</th><th scope="col">Command</th><th scope="col">Source</th></tr></thead>
 <tbody>
 <tr data-decl="inherited"><td class="k"><kbd>*</kbd></td><td class="w">new-pane</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>BTab</kbd></td><td class="w">new-pane -E -X 0 -Y 0 -x "75%" -y "30%" \; move-pane -P bottom-centre \; switch-mode -ks</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>Tab</kbd></td><td class="w">new-pane -E -X 0 -Y 0 -x "75%" -y "30%" \; move-pane -P bottom-centre \; switch-mode -kw</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>\"</kbd></td><td class="w">split-window -v -c "#{pane_current_path}"</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>\%</kbd></td><td class="w">split-window -h -c "#{pane_current_path}"</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>s</kbd></td><td class="w">split-window -v -c "#{pane_current_path}"</td><td class="s"><span class="tag declared">declared</span></td></tr>
@@ -457,9 +466,10 @@
 <thead><tr><th scope="col">Key</th><th scope="col">Command</th><th scope="col">Source</th></tr></thead>
 <tbody>
 <tr data-decl="inherited"><td class="k"><kbd>!</kbd></td><td class="w">break-pane</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="inherited"><td class="k"><kbd>.</kbd></td><td class="w">command-prompt -T target { move-window -t "%%" }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>.</kbd></td><td class="w">command-prompt { move-window -t "%%" }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>&lt;</kbd></td><td class="w">swap-window -t -1 \; select-window -t -1</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>&gt;</kbd></td><td class="w">swap-window -t +1 \; select-window -t +1</td><td class="s"><span class="tag declared">declared</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>@</kbd></td><td class="w">if-shell -F "#{pane_floating_flag}" { join-pane } { break-pane -W }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>C-o</kbd></td><td class="w">rotate-window</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>J</kbd></td><td class="w">choose-tree -Z -F "#{E:@custom_choose_tree_format}" "join-pane -v -s %%"</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-o</kbd></td><td class="w">rotate-window -D</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
@@ -477,14 +487,14 @@
 <table class="kb" data-generated>
 <thead><tr><th scope="col">Key</th><th scope="col">Command</th><th scope="col">Source</th></tr></thead>
 <tbody>
-<tr data-decl="declared"><td class="k"><kbd>C-Down</kbd></td><td class="w">resize-pane -D</td><td class="s"><span class="tag declared">declared</span></td></tr>
-<tr data-decl="declared"><td class="k"><kbd>C-Left</kbd></td><td class="w">resize-pane -L</td><td class="s"><span class="tag declared">declared</span></td></tr>
-<tr data-decl="declared"><td class="k"><kbd>C-Right</kbd></td><td class="w">resize-pane -R</td><td class="s"><span class="tag declared">declared</span></td></tr>
-<tr data-decl="declared"><td class="k"><kbd>C-Up</kbd></td><td class="w">resize-pane -U</td><td class="s"><span class="tag declared">declared</span></td></tr>
+<tr data-decl="declared"><td class="k"><kbd>C-Down</kbd></td><td class="w">resize-pane -D --</td><td class="s"><span class="tag declared">declared</span></td></tr>
+<tr data-decl="declared"><td class="k"><kbd>C-Left</kbd></td><td class="w">if-shell -F "#{?floating_pane_flag}" { resize-pane -R -1 } { resize-pane -L -- }</td><td class="s"><span class="tag declared">declared</span></td></tr>
+<tr data-decl="declared"><td class="k"><kbd>C-Right</kbd></td><td class="w">resize-pane -R --</td><td class="s"><span class="tag declared">declared</span></td></tr>
+<tr data-decl="declared"><td class="k"><kbd>C-Up</kbd></td><td class="w">if-shell -F "#{?floating_pane_flag}" { resize-pane -D -1 } { resize-pane -U -- }</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-Down</kbd></td><td class="w">resize-pane -D 5</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="inherited"><td class="k"><kbd>M-Left</kbd></td><td class="w">resize-pane -L 5</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>M-Left</kbd></td><td class="w">if-shell -F "#{?floating_pane_flag}" { resize-pane -R -5 } { resize-pane -L 5 }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-Right</kbd></td><td class="w">resize-pane -R 5</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="inherited"><td class="k"><kbd>M-Up</kbd></td><td class="w">resize-pane -U 5</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
+<tr data-decl="inherited"><td class="k"><kbd>M-Up</kbd></td><td class="w">if-shell -F "#{?floating_pane_flag}" { resize-pane -D -5 } { resize-pane -U 5 }</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>S-Down</kbd></td><td class="w">resize-pane -D 5</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>S-Left</kbd></td><td class="w">resize-pane -L 5</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>S-Right</kbd></td><td class="w">resize-pane -R 5</td><td class="s"><span class="tag declared">declared</span></td></tr>
@@ -500,6 +510,7 @@
 <table class="kb" data-generated>
 <thead><tr><th scope="col">Key</th><th scope="col">Command</th><th scope="col">Source</th></tr></thead>
 <tbody>
+<tr data-decl="inherited"><td class="k"><kbd>E</kbd></td><td class="w">select-layout -E</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-1</kbd></td><td class="w">select-layout even-horizontal</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-2</kbd></td><td class="w">select-layout even-vertical</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-3</kbd></td><td class="w">select-layout main-horizontal</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
@@ -572,7 +583,7 @@
 <tbody>
 <tr data-decl="declared"><td class="k"><kbd>C-r</kbd></td><td class="w">run-shell ~/.tmux/plugins/tmux-resurrect/scripts/restore.sh</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>C-s</kbd></td><td class="w">run-shell ~/.tmux/plugins/tmux-resurrect/scripts/save.sh</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="declared"><td class="k"><kbd>r</kbd></td><td class="w">source-file ~/.tmux.conf \; display-message "🔄 tmux config reloaded!"</td><td class="s"><span class="tag declared">declared</span></td></tr>
+<tr data-decl="declared"><td class="k"><kbd>r</kbd></td><td class="w">source-file ~/.tmux.conf \; display-message "__ tmux config reloaded!"</td><td class="s"><span class="tag declared">declared</span></td></tr>
 </tbody>
 </table>
 </section>
@@ -616,14 +627,12 @@
 <tr data-decl="declared"><td class="k"><kbd>C-b</kbd></td><td class="w">run-shell "workmux sidebar"</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="declared"><td class="k"><kbd>D</kbd></td><td class="w">choose-client -Z</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>DC</kbd></td><td class="w">refresh-client -c</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="inherited"><td class="k"><kbd>E</kbd></td><td class="w">run-shell "\"~/.tmux/plugins/tmux-agent-sidebar/bin/tmux-agent-sidebar\" toggle-all"</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>I</kbd></td><td class="w">run-shell ~/.tmux/plugins/tpm/bindings/install_plugins</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>M-u</kbd></td><td class="w">run-shell ~/.tmux/plugins/tpm/bindings/clean_plugins</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="declared"><td class="k"><kbd>R</kbd></td><td class="w">refresh-client \; display-message "🔄 Display refreshed!"</td><td class="s"><span class="tag declared">declared</span></td></tr>
+<tr data-decl="declared"><td class="k"><kbd>R</kbd></td><td class="w">refresh-client \; display-message "__ Display refreshed!"</td><td class="s"><span class="tag declared">declared</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>U</kbd></td><td class="w">run-shell ~/.tmux/plugins/tpm/bindings/update_plugins</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>\~</kbd></td><td class="w">show-messages</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>c</kbd></td><td class="w">new-window</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
-<tr data-decl="inherited"><td class="k"><kbd>e</kbd></td><td class="w">run-shell "\"~/.tmux/plugins/tmux-agent-sidebar/bin/tmux-agent-sidebar\" toggle \"#{window_id}\" \"#{pane_current_path}\""</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>i</kbd></td><td class="w">display-message</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>q</kbd></td><td class="w">display-panes</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
 <tr data-decl="inherited"><td class="k"><kbd>t</kbd></td><td class="w">clock-mode</td><td class="s"><span class="tag inherited">inherited</span></td></tr>
@@ -631,6 +640,258 @@
 </table>
 </section>
 <!-- END GENERATED:tmux -->
+      </div>
+    </article>
+
+    <article class="panel" id="rex" hidden>
+      <div class="p-head"><h3>Rex</h3><p>Terminal and multiplexer in one app. The prefix is <kbd>Ctrl</kbd>+<kbd>A</kbd>, the same as tmux.</p></div>
+      <div class="p-body">
+        <div class="facts">
+          <div class="fact"><h4>What I set</h4><ul>
+            <li>All my tmux keys on the same prefix: tabs, splits, sessions, copy mode.</li>
+            <li>tmux popups become floating panes: lazygit, yazi, a shell and <code>~/.zshrc</code>, opened in the pane&rsquo;s folder.</li>
+            <li><kbd>Ctrl</kbd>+<kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> moves between panes and Neovim splits.</li>
+            <li><kbd>prefix</kbd>+<kbd>Shift</kbd>+arrows starts a resize mode. <kbd>Esc</kbd> leaves it.</li>
+            <li>Tabs and pane headers show the running program, like tmux&rsquo;s automatic rename.</li>
+            <li>The <em>Apply Ghostty Look</em> action copies my Ghostty font, theme and cursor into Rex.</li>
+          </ul></div>
+          <div class="fact"><h4>Config</h4><p><a href="../rex/init.lua"><code>rex/init.lua</code></a><br>Cheat sheet with the tmux originals in <a href="../rex/KEYBINDINGS.md"><code>rex/KEYBINDINGS.md</code></a>.<br>After editing: <code>rex config check &amp;&amp; rex config reload</code>.</p></div>
+        </div>
+        <h4 class="keys-title">Keys</h4>
+        <p class="note">The <strong>Mode</strong> column says when a key works: after the prefix, always (<em>global</em>), or only in resize mode.</p>
+<!-- BEGIN GENERATED:rex -->
+<section class="grp">
+<h3>Multiplexer pass-through <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+a</kbd></td><td class="w">pane.send_key key=ctrl+a</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Focus &amp; navigate <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>1</kbd></td><td class="w">client.tab.goto index=1</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>2</kbd></td><td class="w">client.tab.goto index=2</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>3</kbd></td><td class="w">client.tab.goto index=3</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>4</kbd></td><td class="w">client.tab.goto index=4</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>5</kbd></td><td class="w">client.tab.goto index=5</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>6</kbd></td><td class="w">client.tab.goto index=6</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>7</kbd></td><td class="w">client.tab.goto index=7</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>8</kbd></td><td class="w">client.tab.goto index=8</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>9</kbd></td><td class="w">client.tab.goto index=9</td><td class="s">prefix</td></tr>
+<tr data-mode="global"><td class="k"><kbd>ctrl+h</kbd></td><td class="w">vim-tmux-navigator: Ctrl+H/J/K/L moves between Rex panes ...</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>ctrl+j</kbd></td><td class="w">vim-tmux-navigator: Ctrl+H/J/K/L moves between Rex panes ...</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>ctrl+k</kbd></td><td class="w">vim-tmux-navigator: Ctrl+H/J/K/L moves between Rex panes ...</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>ctrl+l</kbd></td><td class="w">vim-tmux-navigator: Ctrl+H/J/K/L moves between Rex panes ...</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>ctrl+left</kbd></td><td class="w">client.tab.previous</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>ctrl+right</kbd></td><td class="w">client.tab.next</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>ctrl+up</kbd></td><td class="w">pane.go_to</td><td class="s">global</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>down</kbd></td><td class="w">pane.focus.down</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>h</kbd></td><td class="w">pane.focus.left</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>k</kbd></td><td class="w">pane.focus.up</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>l</kbd></td><td class="w">pane.focus.right</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>n</kbd></td><td class="w">client.tab.next</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>o</kbd></td><td class="w">pane.focus_next</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>p</kbd></td><td class="w">client.tab.previous</td><td class="s">prefix</td></tr>
+<tr data-mode="global"><td class="k"><kbd>shift+down</kbd></td><td class="w">pane.focus.down</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>shift+left</kbd></td><td class="w">pane.focus.left</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>shift+right</kbd></td><td class="w">pane.focus.right</td><td class="s">global</td></tr>
+<tr data-mode="global"><td class="k"><kbd>shift+up</kbd></td><td class="w">pane.focus.up</td><td class="s">global</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>w</kbd></td><td class="w">pane.go_to</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Switch mode <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="resize"><td class="k"><kbd>enter</kbd></td><td class="w">client.mode.exit</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>escape</kbd></td><td class="w">client.mode.exit</td><td class="s">resize</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Split <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="global"><td class="k"><kbd>cmd+s</kbd></td><td class="w">pane.split.down</td><td class="s">global</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>s</kbd></td><td class="w">pane.split.down</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+'</kbd></td><td class="w">pane.split.down</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+5</kbd></td><td class="w">pane.split.right</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>v</kbd></td><td class="w">pane.split.right</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Move &amp; swap <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>b</kbd></td><td class="w">pane.move_to_new_tab</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>j</kbd></td><td class="w">pane.move_to_tab</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+,</kbd></td><td class="w">client.tab.move.backward</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+.</kbd></td><td class="w">client.tab.move.forward</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+1</kbd></td><td class="w">pane.move_to_new_tab</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+[</kbd></td><td class="w">pane.move.up</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+]</kbd></td><td class="w">pane.move.down</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+j</kbd></td><td class="w">pane.move_to_tab</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Resize <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="resize"><td class="k"><kbd>=</kbd></td><td class="w">pane.balance</td><td class="s">resize</td></tr>
+<tr data-mode="global"><td class="k"><kbd>cmd+b</kbd></td><td class="w">pane.zoom</td><td class="s">global</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>down</kbd></td><td class="w">pane.resize amount=5 direction=down</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>h</kbd></td><td class="w">pane.resize amount=5 direction=left</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>j</kbd></td><td class="w">pane.resize amount=5 direction=down</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>k</kbd></td><td class="w">pane.resize amount=5 direction=up</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>l</kbd></td><td class="w">pane.resize amount=5 direction=right</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>left</kbd></td><td class="w">pane.resize amount=5 direction=left</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>right</kbd></td><td class="w">pane.resize amount=5 direction=right</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+down</kbd></td><td class="w">pane.resize amount=15 direction=down</td><td class="s">resize</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+down</kbd></td><td class="w">resize_repeat direction=down</td><td class="s">prefix</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+h</kbd></td><td class="w">pane.resize amount=15 direction=left</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+j</kbd></td><td class="w">pane.resize amount=15 direction=down</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+k</kbd></td><td class="w">pane.resize amount=15 direction=up</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+l</kbd></td><td class="w">pane.resize amount=15 direction=right</td><td class="s">resize</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+left</kbd></td><td class="w">pane.resize amount=15 direction=left</td><td class="s">resize</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+left</kbd></td><td class="w">resize_repeat direction=left</td><td class="s">prefix</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+right</kbd></td><td class="w">pane.resize amount=15 direction=right</td><td class="s">resize</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+right</kbd></td><td class="w">resize_repeat direction=right</td><td class="s">prefix</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>shift+up</kbd></td><td class="w">pane.resize amount=15 direction=up</td><td class="s">resize</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+up</kbd></td><td class="w">resize_repeat direction=up</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>space</kbd></td><td class="w">pane.balance</td><td class="s">prefix</td></tr>
+<tr data-mode="resize"><td class="k"><kbd>up</kbd></td><td class="w">pane.resize amount=5 direction=up</td><td class="s">resize</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>z</kbd></td><td class="w">pane.zoom</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Popups &amp; launchers <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+r</kbd></td><td class="w">popup command=yazi h=0.9 here=true w=0.9</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+t</kbd></td><td class="w">popup h=0.75 here=true w=0.75</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+y</kbd></td><td class="w">popup command=lazygit h=0.9 here=true w=0.9</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+z</kbd></td><td class="w">popup command=nvim ~/.zshrc h=0.8 w=0.8</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>f</kbd></td><td class="w">pane.float</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>m</kbd></td><td class="w">pane.minimize_all_floating</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Sessions &amp; workspaces <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="global"><td class="k"><kbd>ctrl+down</kbd></td><td class="w">session.switch</td><td class="s">global</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+j</kbd></td><td class="w">session.switch</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+n</kbd></td><td class="w">session_new_named (New Named Session…)</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+0</kbd></td><td class="w">session.next</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+4</kbd></td><td class="w">session.rename</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+9</kbd></td><td class="w">session.previous</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Files &amp; buffers <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>/</kbd></td><td class="w">client.find.open</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Copy mode &amp; buffers <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>[</kbd></td><td class="w">pane.copy_mode.enter</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>]</kbd></td><td class="w">pane.paste</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Reload &amp; session persistence <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>r</kbd></td><td class="w">client.config.reload</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Command prompt <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>shift+/</kbd></td><td class="w">client.palette.toggle</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+;</kbd></td><td class="w">client.palette.toggle</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Detach &amp; buffers <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>d</kbd></td><td class="w">vpn_stop_and_hide (Stop VPN and Hide Rex)</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>shift+7</kbd></td><td class="w">client.tab.close</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>x</kbd></td><td class="w">pane.close</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="grp">
+<h3>Other <span class="grp-count"></span></h3>
+<p class="nomatch hidden">No matches.</p>
+<table class="kb" data-generated>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mode</th></tr></thead>
+<tbody>
+<tr data-mode="prefix"><td class="k"><kbd>,</kbd></td><td class="w">client.tab.rename</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>c</kbd></td><td class="w">client.tab.new</td><td class="s">prefix</td></tr>
+<tr data-mode="prefix"><td class="k"><kbd>ctrl+b</kbd></td><td class="w">workmux_sidebar (workmux: Toggle Sidebar)</td><td class="s">prefix</td></tr>
+</tbody>
+</table>
+</section>
+<!-- END GENERATED:rex -->
       </div>
     </article>
 
@@ -820,7 +1081,7 @@
           </ul></div>
           <div class="fact"><h4>lazygit</h4><ul>
             <li>Rose Pine colors.</li>
-            <li>Opens in a tmux popup: <kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>y</kbd>.</li>
+            <li>Opens in a tmux or Rex popup: <kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>y</kbd>.</li>
           </ul></div>
           <div class="fact"><h4>Config</h4><p><a href="../git/gitconfig"><code>git/gitconfig</code></a>, <a href="../lazygit/config.yml"><code>lazygit/config.yml</code></a><br>Every key explained in <a href="../git/README.md"><code>git/README.md</code></a>.</p></div>
         </div>
@@ -829,17 +1090,18 @@
     </article>
 
     <article class="panel" id="workmux" hidden>
-      <div class="p-head"><h3>workmux</h3><p>Runs each task in its own git worktree and tmux window.</p></div>
+      <div class="p-head"><h3>workmux</h3><p>Runs each task in its own git worktree and tmux window or Rex tab.</p></div>
       <div class="p-body">
         <div class="facts">
           <div class="fact"><h4>What I set</h4><ul>
             <li>Nerd Font icons on.</li>
             <li>New worktrees link to the main <code>node_modules</code> folders, so you skip a reinstall.</li>
             <li>New worktrees get a copy of the <code>.env</code> files.</li>
+            <li>Finds Rex by itself (through <code>$REX_BLOCK</code>), so the same config works there.</li>
           </ul></div>
           <div class="fact"><h4>Config</h4><p><a href="../workmux/config.yaml"><code>workmux/config.yaml</code></a></p></div>
         </div>
-        <p class="nokeys">No custom keys, uses tool defaults. You run workmux as a command.</p>
+        <p class="nokeys">You run workmux as a command. In Rex, <kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>b</kbd> toggles its sidebar. Switching sessions from workmux needs Rex&rsquo;s Remote Control setting on.</p>
       </div>
     </article>
   </div>
@@ -864,12 +1126,13 @@
     <div class="side">
       <div class="box"><div class="lbl"><a href="#sketchybar">SketchyBar</a></div><p>Shows what AeroSpace is doing.</p></div>
       <div class="box"><div class="lbl"><a href="#git">lazygit</a></div><p>Opens as a tmux popup.</p></div>
-      <div class="box"><div class="lbl"><a href="#workmux">workmux</a></div><p>Makes tmux windows for worktrees.</p></div>
+      <div class="box"><div class="lbl"><a href="#workmux">workmux</a></div><p>Makes tmux windows or Rex tabs for worktrees.</p></div>
+      <div class="box"><div class="lbl"><a href="#rex">Rex</a></div><p>Takes the place of Ghostty and tmux together, with the same keys.</p></div>
     </div>
   </div>
   <p class="lede" style="margin-top:.8rem">A key goes to the outermost layer first. AeroSpace takes
   <kbd>Alt</kbd> keys, Ghostty takes <kbd>Cmd</kbd> keys, tmux takes anything after its prefix,
-  and the rest reaches Neovim or zsh.</p>
+  and the rest reaches Neovim or zsh. In Rex, the one app catches both the <kbd>Cmd</kbd> keys and the prefix.</p>
 </section>
 
 <section class="block" id="start">
@@ -878,6 +1141,7 @@
     <div class="cmd"><div><pre>git clone https://github.com/sefatanam/dotfiles ~/.dotfiles && cd ~/.dotfiles && ./setup.sh</pre><div class="why">Set up a new Mac. Add <code>--dry-run</code> to only preview.</div></div><button class="copy" type="button">Copy</button></div>
     <div class="cmd"><div><pre>./setup-validate.sh</pre><div class="why">Check that links, configs and these pages are all correct.</div></div><button class="copy" type="button">Copy</button></div>
     <div class="cmd"><div><pre>./update-keybindings.sh</pre><div class="why">Run after changing a key. Rebuilds the key tables on this page.</div></div><button class="copy" type="button">Copy</button></div>
+    <div class="cmd"><div><pre>rex config check &amp;&amp; rex config reload</pre><div class="why">Load changes to <code>rex/init.lua</code> into Rex. <kbd>prefix</kbd>+<kbd>r</kbd> also reloads it.</div></div><button class="copy" type="button">Copy</button></div>
     <div class="cmd"><div><pre>transparency toggle</pre><div class="why">Turn transparent mode on or off for Ghostty, tmux and Neovim together. Restart Ghostty after.</div></div><button class="copy" type="button">Copy</button></div>
   </div>
 </section>
@@ -895,6 +1159,10 @@
       <p>It is the leader key. A bare Space waits for the next key.</p></div>
     <div class="gotcha"><strong>prefix + <kbd>Ctrl</kbd>+<kbd>r</kbd> restores a session</strong>
       <p>The config also binds it to the yazi file manager, but tmux-resurrect loads later and takes the key, so yazi cannot be opened from any key.</p></div>
+    <div class="gotcha"><strong>In Rex, <kbd>Ctrl</kbd>+<kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> move between panes</strong>
+      <p>Programs don&rsquo;t get these keys, except Neovim. In Claude Code use <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line, and in the shell type <code>clear</code>.</p></div>
+    <div class="gotcha"><strong>prefix + <kbd>j</kbd> joins a pane</strong>
+      <p>In both tmux and Rex it moves the pane to another tab. Focus down is prefix + <kbd>&darr;</kbd> or <kbd>Shift</kbd>+<kbd>&darr;</kbd>.</p></div>
     <div class="gotcha"><strong>Transparent mode is one switch</strong>
       <p>Never turn it on in just one tool. Use <code>transparency</code> so Ghostty, tmux and Neovim stay in sync.</p></div>
   </div>

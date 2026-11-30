@@ -2,7 +2,7 @@
 
 My development environment, linked into place by `setup.sh` from per-tool `install.conf` files.
 
-**Wiki:** open [site/wiki.html](site/wiki.html) in a browser — every tool, its config and its keys.
+**Wiki:** open [docs/index.html](docs/index.html) in a browser — every tool, its config and its keys.
 
 ## Dependencies
 
@@ -79,14 +79,15 @@ cp zsh/.local/share/zsh/local.zsh.example zsh/.local/share/zsh/local.zsh
 ## Keybindings
 
 Every keybinding this repo configures, grouped by the layer that owns it — window
-manager → multiplexer → terminal → editor → shell — is in
-[site/keybindings.html](site/keybindings.html), a page you can open straight in a browser
+manager → multiplexer (tmux, or Rex) → terminal → editor → shell — is in
+[docs/keybindings.html](docs/keybindings.html), a page you can open straight in a browser
 (no build step, filter box included). It shares its look with the wiki through
-`site/theme.css` and `site/theme.js`.
+`docs/theme.css` and `docs/theme.js`.
 [CONTEXT.md](CONTEXT.md) defines the vocabulary it uses (leader, prefix, mode, chord).
 
-Six of its tables are generated from the configs by `./update-keybindings.sh`, so they
-can't drift silently:
+Seven of its tables are generated from the configs by `./update-keybindings.sh`, so they
+can't drift silently. The Rex table is read by running `rex/init.lua` against a stub in
+Neovim's built-in Lua, so `nvim` has to be installed for it:
 
 ```bash
 ./update-keybindings.sh          # regenerate the tables
@@ -142,8 +143,15 @@ available.
 1. Add secrets/API keys to `zsh/private` (`export KEY=value` lines) — a pre-commit hook
    scrubs its values before every commit and a post-commit hook restores them, so the
    plaintext never reaches the repo. See [git/README.md §6](git/README.md#6-hooks).
+   Watch out: the post-commit hook restores `zsh/private` from a backup that is only
+   refreshed when `zsh/private` is part of the commit. Edit it, then commit something
+   else, and the edit is overwritten. Include `zsh/private` in the next commit after editing it.
 2. Configure AeroSpace workspace bindings as needed
-3. Work through whatever the manual-steps check printed (below)
+3. If you use Rex: `rex config reload` once, then run **Apply Ghostty Look** from its command
+   palette (font, theme and cursor live in the app, not in `rex/init.lua`). Turn on
+   Settings › Interface › Panes › Pane header behavior › *Always show*, and Settings ›
+   Rex Server › Remote Control so workmux can switch sessions.
+4. Work through whatever the manual-steps check printed (below)
 
 ## Manual steps on a new machine
 
@@ -182,9 +190,10 @@ For the secret/machine-specific ones it *does* check and remind you about, see
 |---|---|---|
 | `macos/system-override` | One-shot `defaults write` tweaks for a fresh Mac (mathiasbynens-style) | `zsh macos/system-override` |
 | `zsh-optimize.sh` | Recompiles and cleans the zsh config cache | `./zsh-optimize.sh` (after zsh config changes) |
-| `update-keybindings.sh` | Regenerates the generated tables in [site/keybindings.html](site/keybindings.html) and [site/wiki.html](site/wiki.html) | `./update-keybindings.sh` (after changing a keybinding) |
+| `update-keybindings.sh` | Regenerates the generated tables in [docs/keybindings.html](docs/keybindings.html) and [docs/index.html](docs/index.html) | `./update-keybindings.sh` (after changing a keybinding) |
 | `update-keybindings-test.sh` | Tests the keybinding extractors | `./update-keybindings-test.sh` |
 | `zsh/.local/bin/transparency` | The one switch for transparent mode (see [CONTEXT.md](CONTEXT.md)) across Ghostty, tmux and Neovim; linked onto PATH | `transparency on\|off\|toggle` (restart Ghostty on macOS) |
+| `rex/init.lua` | Rex config: the tmux keys on the same `Ctrl+A` prefix, popups as floating panes, and actions for the Ghostty look and workmux. Cheat sheet in [`rex/KEYBINDINGS.md`](rex/KEYBINDINGS.md) | `rex config check && rex config reload` (after editing) |
 | `transparency-test.sh` | Tests the `transparency` command and its Neovim module | `./transparency-test.sh` |
 | `vscode/*.code-profile.json` | VS Code profile exports | VS Code → Profiles → Import Profile |
 | `omp/config.yml` | Snapshot of `~/.omp/agent/config.yml`; `setup.sh` auto-seeds it on a fresh machine but never re-exports it | after changing omp settings: `cp ~/.omp/agent/config.yml omp/config.yml` |

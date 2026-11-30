@@ -5,7 +5,7 @@
 # These are the pre-agreed seams: each render_*_rows function is a pure function from a
 # config file to TSV on stdout, and group_and_render is a pure function from TSV to
 # HTML, so both can be tested without running the generator or writing
-# the pages in site/.
+# the pages in docs/.
 #
 #   ./update-keybindings-test.sh
 
@@ -99,6 +99,29 @@ echo
 echo "--- zsh ---"
 expect_count "zsh bindkeys" 1 "$(rows_of render_zsh_rows)"
 expect_has "zsh ctrl-F widget" "_directory_suggestion_widget" "$(render_zsh_rows)"
+
+echo
+echo "--- Rex ---"
+if command -v nvim >/dev/null 2>&1; then
+    rx=$(render_rex_rows)
+    # Loops in init.lua must expand: Prefix 1-9 alone is nine rows.
+    expect_ge "rex bindings" 90 "$(rows_of render_rex_rows)"
+    expect_has "rex prefix is stripped and labelled" "c	client.tab.new	prefix" "$rx"
+    expect_has "rex tab loop expands" "9	client.tab.goto index=9	prefix" "$rx"
+    expect_has "rex mode keys carry the mode" "escape	client.mode.exit	resize" "$rx"
+    expect_has "rex global keys are labelled global" "cmd+b	pane.zoom	global" "$rx"
+    expect_has "rex popup args are shown" "ctrl+y	popup command=lazygit" "$rx"
+    expect_has "rex custom action shows its title" "New Named Session" "$rx"
+    expect_has "rex function binding uses the comment above it" "ctrl+h	vim-tmux-navigator" "$rx"
+    expect_lacks "rex popup label is left out" "label=" "$rx"
+    expect_eq "rex Ctrl+H/J/K/L group" "Focus & navigate" "$(classify 'vim-tmux-navigator: moves between Rex panes')"
+    expect_eq "rex split group" "Split" "$(classify 'pane.split.right')"
+    expect_eq "rex resize group" "Resize" "$(classify 'resize_repeat direction=left')"
+    expect_eq "rex move group" "Move & swap" "$(classify 'pane.move_to_tab')"
+    expect_eq "rex popup group" "Popups & launchers" "$(classify 'popup command=yazi')"
+else
+    echo "⚠️  nvim not installed, Rex extractor not tested"
+fi
 
 echo
 echo "--- AeroSpace ---"
@@ -447,10 +470,10 @@ echo
 echo "--- end-to-end: generator leaves the documents unchanged ---"
 sandbox2="$(mktemp -d)"
 if "$REPO_ROOT/update-keybindings.sh" >/dev/null 2>&1; then
-    cp "$REPO_ROOT/site/keybindings.html" "$REPO_ROOT/site/wiki.html" "$sandbox2"
+    cp "$REPO_ROOT/docs/keybindings.html" "$REPO_ROOT/docs/index.html" "$sandbox2"
     "$REPO_ROOT/update-keybindings.sh" >/dev/null 2>&1
-    if cmp -s "$REPO_ROOT/site/keybindings.html" "$sandbox2/keybindings.html" &&
-       cmp -s "$REPO_ROOT/site/wiki.html" "$sandbox2/wiki.html"; then
+    if cmp -s "$REPO_ROOT/docs/keybindings.html" "$sandbox2/keybindings.html" &&
+       cmp -s "$REPO_ROOT/docs/index.html" "$sandbox2/index.html"; then
         echo "✅ generator is idempotent against the real documents"
         check 0
     else

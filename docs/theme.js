@@ -1,4 +1,4 @@
-// Theme switch shared by every page in site/: cream -> dark -> follow macOS.
+// Theme switch shared by every page in docs/: cream -> dark -> follow macOS.
 // Loaded in <head> so the saved theme applies before first paint; the choice is
 // stored under one key, so it carries from one page to the other.
 (function () {
