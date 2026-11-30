@@ -1010,9 +1010,11 @@ is defined in <code>zsh/.local/share/zsh/functions.zsh</code>.</p>
 
   <li><strong>Rex keeps its look in the app, not in <code>init.lua</code>.</strong> Font,
     theme and cursor are app settings. The <em>Apply Ghostty Look</em> action in
-    <a href="../rex/init.lua">rex/init.lua</a> copies the Ghostty values across. The font
-    has to be the full family name (<code>JetBrainsMono Nerd Font Propo</code>), not
-    Ghostty&rsquo;s short <code>JetBrainsMono NFP</code>.</li>
+    <a href="../rex/init.lua">rex/init.lua</a> copies the Ghostty font and cursor across, but
+    deliberately not the theme: an imported theme such as Rose Pine replaces Rex&rsquo;s
+    built-in silver-point themes and with them its frosted glass look. The font has to be the
+    full family name (<code>JetBrainsMono Nerd Font Propo</code>), not Ghostty&rsquo;s short
+    <code>JetBrainsMono NFP</code>.</li>
 
   <li><strong>Two of the seven sources are single-binding files.</strong> Alacritty and zsh
     each declare exactly one binding. Their tables being this short is accurate, not a

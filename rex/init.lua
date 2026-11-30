@@ -121,8 +121,8 @@ rex.action{
     q("client.setting.terminal.typography.size", { value = 15 })
     q("client.setting.terminal.advanced_fonts.ligatures", { value = false })  -- font-feature = -liga
     q("client.setting.terminal.advanced_fonts.smoothing", { value = true })   -- font-thicken
-    q("client.setting.themes.dark.palette", { value = "Rose Pine" })
-    q("client.setting.themes.light.palette", { value = "zenbones-zenwritten-light" })
+    -- No theme on purpose: Rex's built-in silver-point themes give its native frosted
+    -- glass look, and setting Ghostty's Rose Pine here replaced it.
     q("client.setting.terminal.cursor.style", { value = "block" })
     q("client.setting.terminal.cursor.blink", { value = "off" })
     q("client.setting.terminal.selection.copy_on_select", { value = true })
@@ -132,6 +132,33 @@ rex.action{
     q("client.setting.interface.active_panes.fade", { value = "off" })      -- unfocused-split-opacity = 1
     -- tmux automatic-rename (#{pane_current_command}): name tabs/panes after the running program
     q("client.setting.terminal.titles.prefer_generated", { value = true })
+  end,
+}
+
+-- Alt+Cmd+Enter: Rex's default is Float Pane, which moves the current pane out of its
+-- split. In a tab with only one pane there is nothing to float and the key seems dead,
+-- so with a single tiled pane (or when already floating) open a new floating pane instead.
+rex.action{
+  name  = "float_or_new",
+  title = "Float Pane, or New Floating Pane",
+  category = "Pane",
+  run   = function(ctx, args)
+    local v = rex.session.view{}
+    for _, w in ipairs(v and v.windows or {}) do
+      for _, layer in ipairs(w.layers or {}) do
+        for _, b in ipairs(layer.blocks or {}) do
+          if b.block_id == ctx.block_id then
+            if layer.kind == "tiled" and #layer.blocks > 1 then
+              rex.client.queue("pane.float")
+            else
+              rex.client.queue("pane.new_floating")
+            end
+            return
+          end
+        end
+      end
+    end
+    rex.client.queue("pane.new_floating")
   end,
 }
 
@@ -209,7 +236,8 @@ rex.bind(P .. "shift+[", "pane.move.up")       -- {  swap-pane -U
 rex.bind(P .. "shift+]", "pane.move.down")     -- }  swap-pane -D
 rex.bind(P .. "b", "pane.move_to_new_tab")     -- break-pane
 rex.bind(P .. "shift+1", "pane.move_to_new_tab") -- !
-rex.bind(P .. "f", "pane.float")               -- float the current pane
+rex.bind(P .. "f", "float_or_new")            -- float the pane (or open a new floating one)
+rex.bind("alt+cmd+enter", "float_or_new")      -- Rex default key, made to work in a one-pane tab
 rex.bind(P .. "m", "pane.minimize_all_floating")
 
 -- Resize mode: arrows / hjkl, Shift for bigger steps, = balances

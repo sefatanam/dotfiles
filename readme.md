@@ -148,7 +148,7 @@ available.
    else, and the edit is overwritten. Include `zsh/private` in the next commit after editing it.
 2. Configure AeroSpace workspace bindings as needed
 3. If you use Rex: `rex config reload` once, then run **Apply Ghostty Look** from its command
-   palette (font, theme and cursor live in the app, not in `rex/init.lua`). Turn on
+   palette (font and cursor live in the app, not in `rex/init.lua`). Turn on
    Settings › Interface › Panes › Pane header behavior › *Always show*, and Settings ›
    Rex Server › Remote Control so workmux can switch sessions.
 4. Work through whatever the manual-steps check printed (below)

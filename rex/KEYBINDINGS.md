@@ -102,7 +102,7 @@ Because Rex takes these keys, programs no longer get them, as with vim-tmux-navi
 Rex keeps its look in the app's own settings. `init.lua` can't set those directly, so it has an action that applies your Ghostty values to them. Run it once from the palette (**Apply Ghostty Look**) or with `rex do apply_ghostty_look`. It sets the following:
 
 - Font JetBrainsMono Nerd Font Propo (Ghostty calls it `JetBrainsMono NFP`; Rex needs the full name) at 15, ligatures off, font smoothing on
-- Themes Rose Pine (dark) and zenbones-zenwritten-light (light)
+- No theme. Rex keeps its built-in silver-point themes, which give its native frosted glass look. Ghostty's Rose Pine would replace that
 - Block cursor that doesn't blink, copy on select, Display P3
 - Prefer generated titles: each tab and pane is named after the program running in it (nvim, lazygit, claude…), like tmux's `automatic-rename`
 - Inactive panes not faded. Focus follows mouse is turned **off**, so moving the trackpad never changes the focused pane
