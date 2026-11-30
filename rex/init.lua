@@ -162,6 +162,167 @@ rex.action{
   end,
 }
 
+-- Floating panes by number -----------------------------------------------------
+-- Rex shows minimized floating panes as unnumbered pills with no keys. These number the
+-- floating panes in the current tab in the order they were made (layer IDs are
+-- time-ordered), so a number doesn't change when panes are raised or minimized.
+
+-- The current tab's window and its floating layers, numbered 1..n.
+local function floating_layers(ctx)
+  local v = rex.session.view{}
+  for _, w in ipairs(v and v.windows or {}) do
+    local mine, current = false, nil
+    for _, layer in ipairs(w.layers or {}) do
+      for _, b in ipairs(layer.blocks or {}) do
+        if b.block_id == ctx.block_id then mine = true; current = layer.layer_id end
+      end
+    end
+    if mine then
+      local list = {}
+      for _, layer in ipairs(w.layers) do
+        if layer.kind == "floating" then list[#list + 1] = layer end
+      end
+      table.sort(list, function(a, b) return a.layer_id < b.layer_id end)
+      return list, current
+    end
+  end
+  return {}, nil
+end
+
+-- "lazygit ~/.dotfiles": the program and folder of a floating pane, like Rex's own pills.
+local function layer_title(layer)
+  local b = layer.blocks and layer.blocks[1]
+  if not b then return "empty" end
+  local proc = rex.block.call(TERMINAL, "process", { block_id = b.block_id })
+  local fg = proc and proc.foreground
+  if not fg then return b.label or "pane" end
+  local dir = (fg.cwd or ""):gsub("^" .. HOME:gsub("%p", "%%%0"), "~")
+  return fg.name .. "  " .. dir
+end
+
+local function show_layer(layer)
+  local _, err = rex.session.set_layer_state{ layer_id = layer.layer_id, state = "normal", focus = true }
+  if err ~= nil then error(err, 0) end
+end
+
+-- After a rex.ui.pick list closes, the app puts focus back on the pane it was opened
+-- from, undoing show_layer's focus. Focus the pane again a moment later, from a detached
+-- `rex focus` that outlives the action.
+local REX_CLI = HOME .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+local function focus_after_pick(ctx, layer)
+  local b = layer.blocks and layer.blocks[1]
+  if not b then return end
+  local fh, cli = io.open(REX_CLI, "r"), "rex"
+  if fh then fh:close(); cli = REX_CLI end
+  rex.exec.start({ "/bin/sh", "-c", 'sleep 0.3; exec "$0" focus -s "$1" "$2"', cli, ctx.session_id, b.block_id },
+                 { detach = true, stdout = false, stderr = false })
+end
+
+-- Alt+Cmd+M: Rex's own minimize sends focus back to the tiled pane even when other
+-- floating panes are still open. Minimize, then focus the top visible floating pane
+-- (session.view lists a window's layers back to front), and only fall back to the
+-- tiled pane when none is left open.
+rex.action{
+  name  = "float_minimize",
+  title = "Minimize Floating Pane, Focus the Next",
+  category = "Pane",
+  run   = function(ctx, args)
+    local v = rex.session.view{}
+    for _, w in ipairs(v and v.windows or {}) do
+      local current
+      for _, layer in ipairs(w.layers or {}) do
+        for _, b in ipairs(layer.blocks or {}) do
+          if b.block_id == ctx.block_id then current = layer end
+        end
+      end
+      if current then
+        if current.kind ~= "floating" then return end   -- not in a floating pane: nothing to minimize
+        local _, err = rex.session.set_layer_state{ layer_id = current.layer_id, state = "minimized" }
+        if err ~= nil then error(err, 0) end
+        local top
+        for _, layer in ipairs(w.layers) do
+          if layer.kind == "floating" and layer.layer_id ~= current.layer_id
+             and layer.state ~= "minimized" then top = layer end
+        end
+        if top then show_layer(top) end
+        return
+      end
+    end
+  end,
+}
+
+rex.action{
+  name  = "float_goto",
+  title = "Go to Floating Pane N",
+  category = "Pane",
+  args  = { index = "integer" },
+  run   = function(ctx, args)
+    local list = floating_layers(ctx)
+    local layer = list[args.index]
+    if not layer then error("no floating pane " .. args.index .. " in this tab (" .. #list .. " open)", 0) end
+    show_layer(layer)
+  end,
+}
+
+rex.action{
+  name  = "float_cycle",
+  title = "Next / Previous Floating Pane",
+  category = "Pane",
+  args  = { step = "integer" },
+  run   = function(ctx, args)
+    local list, current = floating_layers(ctx)
+    if #list == 0 then error("no floating panes in this tab", 0) end
+    local at = 0
+    for i, layer in ipairs(list) do if layer.layer_id == current then at = i end end
+    if at == 0 and args.step < 0 then at = 1 end
+    show_layer(list[(at - 1 + args.step) % #list + 1])
+  end,
+}
+
+rex.action{
+  name  = "float_pick",
+  title = "Pick a Floating Pane…",
+  category = "Pane",
+  run   = function(ctx, args)
+    local list = floating_layers(ctx)
+    if #list == 0 then error("no floating panes in this tab", 0) end
+    local items = {}
+    for i, layer in ipairs(list) do
+      items[i] = { id = layer.layer_id, title = i .. "   " .. layer_title(layer), icon = "terminal",
+                   detail = layer.state == "minimized" and "minimized" or "open" }
+    end
+    local id = rex.ui.pick{ title = "Floating panes", placeholder = "Type a number or name", items = items }
+    if id == nil then return end
+    for _, layer in ipairs(list) do
+      if layer.layer_id == id then show_layer(layer); focus_after_pick(ctx, layer) end
+    end
+  end,
+}
+
+-- Tabs past 9: a numbered list of every tab in the session (tmux: prefix ').
+rex.action{
+  name  = "tab_pick",
+  title = "Pick a Tab by Number…",
+  category = "Tab",
+  run   = function(ctx, args)
+    local v = rex.session.view{}
+    local items = {}
+    for i, w in ipairs(v and v.windows or {}) do
+      local name = w.label or ""
+      local fb = w.focused_block_id
+      if fb then
+        local proc = rex.block.call(TERMINAL, "process", { block_id = fb })
+        local fg = proc and proc.foreground
+        if fg then name = fg.name .. "  " .. (fg.cwd or ""):gsub("^" .. HOME:gsub("%p", "%%%0"), "~") end
+      end
+      items[i] = { id = tostring(i), title = i .. "   " .. name, icon = "terminal" }
+    end
+    local id = rex.ui.pick{ title = "Tabs", placeholder = "Type a number or name", items = items }
+    if id == nil then return end
+    rex.client.queue("client.tab.goto", { index = tonumber(id) })
+  end,
+}
+
 -- Prefix ----------------------------------------------------------------------
 
 -- Ctrl+A Ctrl+A sends a literal Ctrl+A (readline: start of line)
@@ -184,6 +345,8 @@ rex.bind(P .. "shift+.", "client.tab.move.forward")   -- >  swap-window -t +1
 for i = 1, 9 do                                       -- base-index 1
   rex.bind(P .. tostring(i), "client.tab.goto", { index = i })
 end
+rex.bind(P .. "0", "client.tab.goto", { index = 10 })  -- tab 10
+rex.bind(P .. "'", "tab_pick")                        -- tmux select-window prompt: any tab by number
 rex.bind("ctrl+left", "client.tab.previous")          -- bind -n C-Left
 rex.bind("ctrl+right", "client.tab.next")             -- bind -n C-Right
 
@@ -239,6 +402,14 @@ rex.bind(P .. "shift+1", "pane.move_to_new_tab") -- !
 rex.bind(P .. "f", "float_or_new")            -- float the pane (or open a new floating one)
 rex.bind("alt+cmd+enter", "float_or_new")      -- Rex default key, made to work in a one-pane tab
 rex.bind(P .. "m", "pane.minimize_all_floating")
+rex.bind(P .. "tab", "float_cycle", { step = 1 })         -- next floating pane (restores it)
+rex.bind(P .. "shift+tab", "float_cycle", { step = -1 })  -- previous floating pane
+rex.bind(P .. "shift+f", "float_pick")                    -- numbered list, for 10 and up
+for i = 1, 9 do                                           -- floating pane 1-9, restored and focused
+  rex.bind("alt+cmd+" .. i, "float_goto", { index = i })
+end
+rex.bind("alt+cmd+0", "float_pick")
+rex.bind("alt+cmd+m", "float_minimize")   -- Rex default key; now focuses the next open floating pane
 
 -- Resize mode: arrows / hjkl, Shift for bigger steps, = balances
 for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right",

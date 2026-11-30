@@ -99,10 +99,10 @@ classify() {
         *pane.resize*|*resize_repeat*|*pane.zoom*|*pane.balance*)    echo "Resize" ;;
         *copy_mode*|*pane.paste*)                                     echo "Copy mode & buffers" ;;
         *pane.send_key*)                                              echo "Multiplexer pass-through" ;;
-        *pane.focus*|*tab.next*|*tab.previous*|*tab.goto*|*pane.go_to*|*tmux-navigator*)
+        *pane.focus*|*tab.next*|*tab.previous*|*tab.goto*|*tab_pick*|*pane.go_to*|*tmux-navigator*)
                                                                     echo "Focus & navigate" ;;
         *pane.move*|*tab.move*)                                       echo "Move & swap" ;;
-        *pane.float*|*minimize_all_floating*)                         echo "Popups & launchers" ;;
+        *pane.float*|*float_*|*minimize_all_floating*)                       echo "Popups & launchers" ;;
         *client.mode.*)                                               echo "Switch mode" ;;
         *config.reload*)                                              echo "Reload & session persistence" ;;
         *palette*)                                                    echo "Command prompt" ;;

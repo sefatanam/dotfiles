@@ -29,6 +29,8 @@ Rex terms: tmux *window* = **tab**, *pane* = **pane**, *session* = **session**, 
 | `Ctrl+A c` | New tab |
 | `Ctrl+A n` / `p`, `Ctrl+→` / `Ctrl+←` | Next / previous tab |
 | `Ctrl+A 1`…`9` | Go to tab 1–9 |
+| `Ctrl+A 0` | Go to tab 10 |
+| `Ctrl+A '` | Numbered list of every tab. Type a number (`11`, `12`…) or a name, then `Enter` |
 | `Ctrl+A ,` | Rename tab |
 | `Ctrl+A &` | Close tab |
 | `Ctrl+A <` / `>` | Move tab left / right |
@@ -49,8 +51,22 @@ Rex terms: tmux *window* = **tab**, *pane* = **pane**, *session* = **session**, 
 | `Ctrl+A z`, `Cmd+B` | Zoom | `Cmd+B` came from Ghostty |
 | `Ctrl+A x` | Close pane | |
 | `Ctrl+A Space` | Balance splits | closest Rex has to `select-layout -n` |
-| `Ctrl+A f` | Float the current pane | |
-| `Ctrl+A m` | Minimize all floating panes | |
+| `Ctrl+A f`, `Alt+Cmd+Enter` | Float the current pane. In a tab with only one pane (or in a floating pane) it opens a new floating pane instead | Rex's own Float Pane does nothing in a one-pane tab |
+| `Alt+Cmd+M` | Minimize the floating pane you're in, then focus the next open floating pane (the tiled pane only when none are left) | Rex's own minimize always went back to the tiled pane |
+| `Ctrl+A m`, `Alt+Shift+Cmd+Enter` | Minimize all floating panes | |
+
+### Floating panes by number
+
+Rex shows minimized floating panes as pills along the bottom of the tab, with no numbers and no keys. These keys number the floating panes in the current tab, **in the order you opened them**. Opening a pane restores it if it's minimized and focuses it.
+
+| Key | Does |
+|---|---|
+| `Alt+Cmd+1`…`9` | Open floating pane 1–9 |
+| `Ctrl+A Tab` / `Ctrl+A Shift+Tab` | Next / previous floating pane. Keep pressing to go round them |
+| `Ctrl+A Shift+F`, `Alt+Cmd+0` | Numbered list of the floating panes, showing each one's program, folder and whether it's minimized. Type a number (10 and up work too) or a name, then `Enter` |
+| `Alt+Cmd+M` | Minimize the one you're in. Focus moves to the next open floating pane |
+
+The numbers don't change when you minimize, restore or move panes. When you close one, the panes after it move down a number. The list's order can differ from the pills, so use the list when you're unsure which number is which.
 
 ### Resizing
 
