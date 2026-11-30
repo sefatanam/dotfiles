@@ -39,6 +39,7 @@ Rex terms: tmux *window* = **tab**, *pane* = **pane**, *session* = **session**, 
 | `Ctrl+A s` or `"`, `Cmd+S` | Split stacked | `Cmd+S` came from Ghostty |
 | `Ctrl+A h` / `k` / `l`, `Ctrl+A ↓` | Focus left / up / right / down | |
 | `Shift+Arrows` | Focus in that direction | no prefix |
+| `Ctrl+H/J/K/L` | Focus in that direction, like vim-tmux-navigator | in nvim it moves between nvim splits first, then out to Rex panes at the edge |
 | `Ctrl+A o` | Next pane | |
 | `Ctrl+A j` / `J` | Move pane to another tab (chooser) | join-pane. In your tmux, `j` was join, not focus down |
 | `Ctrl+A b` or `!` | Move pane to a new tab | break-pane |
@@ -78,6 +79,12 @@ rex.bind(P .. "ctrl+g", "popup", { command = { "btop" }, w = 0.8, h = 0.8, here 
 
 `here = true` starts the program in the focused pane's directory. You can also run any popup from the shell: `rex do popup --args '{"command":["lazygit"],"here":true}'`.
 
+### Ctrl+H/J/K/L in Claude, the shell and nvim
+
+Rex catches these keys before the program sees them and moves to the next pane. The one exception is nvim (or vim): Rex lets nvim have the key. nvim moves between its own splits, and when there's no split left in that direction it runs `rex focus` to jump to the next Rex pane. Restart nvim once to load this.
+
+Because Rex takes these keys, programs no longer get them, as with vim-tmux-navigator in tmux. In Claude Code, use `Shift+Enter` for a new line instead of `Ctrl+J`. In the shell, use `clear` instead of `Ctrl+L`. To send one of these keys anyway, run `rex send-key`, or remove its binding in `init.lua`.
+
 ## Copy mode and misc
 
 | Key | Does |
@@ -95,7 +102,7 @@ Rex keeps its look in the app's own settings. `init.lua` can't set those directl
 - Font JetBrainsMono NFP at 15, ligatures off, font smoothing on
 - Themes Rose Pine (dark) and zenbones-zenwritten-light (light)
 - Block cursor that doesn't blink, copy on select, Display P3
-- Focus follows mouse, inactive panes not faded
+- Inactive panes not faded. Focus follows mouse is turned **off**, so moving the trackpad never changes the focused pane
 
 `Cmd+C`/`Cmd+V` are already Rex defaults. Padding, line height, transparency and scrollback size aren't included. Set those in Rex Settings if you want them.
 
@@ -107,7 +114,6 @@ workmux finds Rex on its own through `$REX_BLOCK`, and `zsh/.zshrc` sets `REX_SE
 
 - **Status bar and choose-tree format.** Rex draws its own tabs, sidebar and agent status.
 - **tmux-resurrect and continuum.** The Rex server keeps sessions alive. `workmux resurrect` covers worktree windows.
-- **vim-tmux-navigator.** In Neovim, `Ctrl+h/j/k/l` stays inside Neovim. Use `Shift+Arrows` to move between Rex panes.
 - **Marked panes, pane numbers, last-pane and last-window, refresh-client (`R`).** Rex has no equivalents.
 
 Sources: [Configuration](https://www.superlogical.com/rex/docs/customize/config), [Key Sequences](https://www.superlogical.com/rex/docs/customize/key-sequences), [Key Modes](https://www.superlogical.com/rex/docs/customize/key-modes), [Custom Actions](https://www.superlogical.com/rex/docs/customize/actions), [Lua API](https://www.superlogical.com/rex/docs/reference/lua), [workmux Rex guide](https://workmux.dev/guide/rex/).

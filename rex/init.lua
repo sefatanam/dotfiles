@@ -127,7 +127,8 @@ rex.action{
     q("client.setting.terminal.cursor.blink", { value = "off" })
     q("client.setting.terminal.selection.copy_on_select", { value = true })
     q("client.setting.terminal.colors.display_p3", { value = true })        -- window-colorspace
-    q("client.setting.interface.splits_focus.focus_follows_mouse", { value = true })
+    -- Ghostty had focus-follows-mouse on; off here on purpose (no focus change on trackpad move)
+    q("client.setting.interface.splits_focus.focus_follows_mouse", { value = false })
     q("client.setting.interface.active_panes.fade", { value = "off" })      -- unfocused-split-opacity = 1
   end,
 }
@@ -183,6 +184,23 @@ rex.bind("shift+up", "pane.focus.up")
 rex.bind("shift+right", "pane.focus.right")
 
 rex.bind(P .. "x", "pane.close")
+-- vim-tmux-navigator: Ctrl+H/J/K/L moves between Rex panes from anywhere (Claude,
+-- shell, lazygit...). When (n)vim is focused the key goes to vim instead, and vim
+-- calls `rex focus <dir>` itself when it's already at its edge split
+-- (nvim/lua/plugins/tmux-navigator.lua).
+local VIM = { nvim = true, vim = true, vi = true, view = true }
+for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+  rex.bind("ctrl+" .. key, function(ctx, ev)
+    if ctx.block_id then
+      local proc = rex.block.call(TERMINAL, "process", { block_id = ctx.block_id })
+      local fg = proc and proc.foreground
+      if fg and VIM[fg.name] then return false end   -- let vim have the key
+    end
+    rex.session.focus_direction{ direction = dir }
+    return true
+  end)
+end
+
 rex.bind(P .. "z", "pane.zoom")
 rex.bind(P .. "space", "pane.balance")         -- select-layout -n (closest match)
 rex.bind(P .. "shift+[", "pane.move.up")       -- {  swap-pane -U
