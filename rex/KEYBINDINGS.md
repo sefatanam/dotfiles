@@ -1,80 +1,113 @@
-# tmux → Rex (default keys)
+# tmux → Rex
 
-How to do what you do in tmux using **Rex's stock keybindings**. No config is loaded, and `~/.config/rex/` stays empty.
+[`init.lua`](./init.lua) turns your tmux setup (`tmux/.tmux.conf`) and the Ghostty keys that drove it into Rex bindings. It's on now: `~/.config/rex` is a symlink to this folder.
 
-Rex terms: tmux *window* = **tab**, tmux *pane* = **pane**, *session* = **session**. Rex's keys use `Cmd`, not a prefix, so there is nothing to press first.
+After changing it, run `rex config check && rex config reload`, or press `Ctrl+A r`.
+
+The prefix is **`Ctrl+A`**, the same as in tmux. Press it, let go, then press the key. `Ctrl+A Ctrl+A` sends a literal `Ctrl+A` to the shell. `Escape` cancels a half-typed prefix.
+
+Rex terms: tmux *window* = **tab**, *pane* = **pane**, *session* = **session**, *popup* = **floating pane**.
 
 ## Sessions
 
-| Task | tmux (yours) | Rex default |
+| Key | Does | tmux original |
 |---|---|---|
-| **List / switch sessions** | `Prefix Ctrl+J`, `Ctrl+↓` | `Cmd+K` (Change Session…) |
-| **Create new session** | `Prefix Ctrl+N` | `Shift+Cmd+N` |
-| Go to anything (tree) | `Ctrl+↑`, `Prefix w` | `Cmd+P` |
-| Toggle sidebar | `Prefix Ctrl+B` | `Cmd+/` |
-| Toggle activity panel | — | `Cmd+.` |
-| Refresh sessions | — | `Cmd+R` |
-| Rename / close / next / previous session | `Prefix $`, kill-session, `Prefix )` `(` | no key; use the command palette `Shift+Cmd+P` |
-| Detach | `Prefix d` | not needed; the server keeps sessions alive |
-
-CLI: `rex ls` lists sessions, `rex new NAME` creates one, `rex session rename`, `rex kill`.
+| `Ctrl+A Ctrl+N` | Asks for a name, creates the session, switches to it | `C-n` popup |
+| `Ctrl+A Ctrl+J`, `Ctrl+↓` | Session switcher | `C-j` fzf popup, `C-Down` |
+| `Ctrl+A w`, `Ctrl+↑` | Go to anything (tree of sessions, tabs and panes) | `w` / `C-Up` choose-tree |
+| `Ctrl+A (` / `)` | Previous / next session | same |
+| `Ctrl+A $` | Rename session | same |
+| `Ctrl+A d` | Sends Ctrl+C twice to the `vpn` session, then hides Rex | `d` (vpn stop + detach) |
+| `Ctrl+A Ctrl+B` | `workmux sidebar` | same |
 
 ## Tabs (tmux windows)
 
-| Task | tmux (yours) | Rex default |
-|---|---|---|
-| New | `Prefix c` | `Cmd+T` |
-| Next / previous | `Prefix n/p`, `Ctrl+→/←` | `Ctrl+Tab` / `Ctrl+Shift+Tab`, or `Shift+Cmd+]` / `Shift+Cmd+[` |
-| Go to tab 1–9 | `Prefix 1`…`9` | `Cmd+1`…`Cmd+9` |
-| Close | `Prefix &` | `Alt+Cmd+W` |
-| Move left / right | `Prefix <` / `>` | `Ctrl+Shift+PageUp` / `PageDown` |
-| Rename | `Prefix ,` | no key; palette |
+| Key | Does |
+|---|---|
+| `Ctrl+A c` | New tab |
+| `Ctrl+A n` / `p`, `Ctrl+→` / `Ctrl+←` | Next / previous tab |
+| `Ctrl+A 1`…`9` | Go to tab 1–9 |
+| `Ctrl+A ,` | Rename tab |
+| `Ctrl+A &` | Close tab |
+| `Ctrl+A <` / `>` | Move tab left / right |
 
 ## Panes
 
-| Task | tmux (yours) | Rex default |
+| Key | Does | Note |
 |---|---|---|
-| Split side-by-side | `Prefix v` / `%` | `Cmd+D` |
-| Split stacked | `Prefix s` / `"` | `Shift+Cmd+D` |
-| Split in any direction | — | `Shift+Cmd+←/→/↑/↓` |
-| Split best fit | — | `Cmd+Enter` |
-| Focus left/down/up/right | `Prefix h/j/k/l`, `Shift+Arrows` | `Alt+Cmd+←/↓/↑/→` |
-| Next / previous pane | `Prefix o` | `Cmd+]` / `Cmd+[` |
-| Close pane | `Prefix x` | `Cmd+W` |
-| Zoom | `Prefix z` | `Shift+Cmd+Enter` |
-| Move pane | `Prefix {` / `}` | `Alt+Shift+Cmd+Arrows` |
-| Floating pane (like a popup) | `display-popup` | `Alt+Cmd+Enter` (minimize: `Alt+Cmd+M`) |
-| Resize | `Prefix Shift+Arrows` | no default key; mouse-drag, or palette |
-| Balance splits | `Prefix Space` (approx.) | no key; palette |
-| Break pane to tab | `Prefix b` | no key; palette (Move Pane to New Tab) |
-| Join pane to another tab | `Prefix J` | no key; palette (Move Pane to Tab…) |
-Okay now I come to a conclusion, to a point. Here in Rex by default, I don't have any key binding for now to resize the Rex pane so do it in a way 
-## Copy mode and misc
+| `Ctrl+A v` or `%` | Split side by side | opens in the same directory |
+| `Ctrl+A s` or `"`, `Cmd+S` | Split stacked | `Cmd+S` came from Ghostty |
+| `Ctrl+A h` / `k` / `l`, `Ctrl+A ↓` | Focus left / up / right / down | |
+| `Shift+Arrows` | Focus in that direction | no prefix |
+| `Ctrl+A o` | Next pane | |
+| `Ctrl+A j` / `J` | Move pane to another tab (chooser) | join-pane. In your tmux, `j` was join, not focus down |
+| `Ctrl+A b` or `!` | Move pane to a new tab | break-pane |
+| `Ctrl+A {` / `}` | Move pane up / down | swap-pane |
+| `Ctrl+A z`, `Cmd+B` | Zoom | `Cmd+B` came from Ghostty |
+| `Ctrl+A x` | Close pane | |
+| `Ctrl+A Space` | Balance splits | closest Rex has to `select-layout -n` |
+| `Ctrl+A f` | Float the current pane | |
+| `Ctrl+A m` | Minimize all floating panes | |
 
-| Task | tmux (yours) | Rex default |
+### Resizing
+
+Rex has no default resize keys. These come from `init.lua`, and they repeat like tmux's `bind -r`.
+
+1. Press `Ctrl+A Shift+Arrow`. The pane resizes by 5% and you're now in **resize mode**.
+2. Keep pressing arrows or `h j k l` to resize by 5%. Add `Shift` for 15%. Press `=` to balance.
+3. Press `Enter` or `Escape` to leave.
+
+Resize mode ignores every other key, so you can't type into the terminal by mistake while you're in it. Unlike tmux, it doesn't end after a timeout. You leave it yourself.
+
+## Popups (floating panes)
+
+Each popup is a floating pane in the middle of the window. It closes when its program quits, like `display-popup -E`.
+
+| Key | Opens | Size |
 |---|---|---|
-| Search | `/` in copy mode | `Cmd+F`, next `Cmd+G`, previous `Shift+Cmd+G` |
-| Jump between prompts | — | `Cmd+↑` / `Cmd+↓` |
-| Copy / paste | `y`, `Prefix ]` | `Cmd+C` / `Cmd+V` (no vi copy-mode) |
-| Command prompt | `Prefix :` | `Shift+Cmd+P` (command palette) |
-| Reload config | `Prefix r` | no key; palette (Reload Config) or `rex config reload` |
-| Font size | — | `Cmd+=` / `Cmd+-` / `Cmd+0` |
-| Go to directory | — | `Shift+Cmd+G` |
+| `Ctrl+A Ctrl+Y` | lazygit, in the pane's directory | 90% |
+| `Ctrl+A Ctrl+R` | yazi, in the pane's directory | 90% |
+| `Ctrl+A Ctrl+T` | zsh, in the pane's directory | 75% |
+| `Ctrl+A Ctrl+Z` | `nvim ~/.zshrc` | 80% |
 
-Anything marked "palette" is reachable with `Shift+Cmd+P`.
+To add one, copy a line under `-- Popups` in `init.lua`:
 
-## Without a Rex equivalent
-
-Pane numbers, marked panes, last-pane (`;`) and last-window, tmux-resurrect/continuum (restore after reboot is unverified), vim-tmux-navigator, and popups that launch lazygit/yazi (floating panes exist, but I found no documented way to launch a program in one).
-
-## Optional: tmux-style prefix
-
-If you ever want `Ctrl+A` as a prefix, [`init.lua.tmux`](./init.lua.tmux) has it. **It is inactive.** Rex only reads `init.lua`, so nothing happens until you link it yourself:
-
-```sh
-ln -s ~/.dotfiles/rex/init.lua.tmux ~/.config/rex/init.lua && rex config reload
+```lua
+rex.bind(P .. "ctrl+g", "popup", { command = { "btop" }, w = 0.8, h = 0.8, here = true })
 ```
 
-To go back to stock, remove `~/.config/rex/init.lua` and reload. The file adds only `Ctrl+A …` sequences and `Ctrl`/`Shift`+arrow keys, and overrides no Rex default. `rex config check` passed on it (68 bindings, no errors). I haven't tried it in the app.
+`here = true` starts the program in the focused pane's directory. You can also run any popup from the shell: `rex do popup --args '{"command":["lazygit"],"here":true}'`.
 
-Sources: [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions), [Key Sequences](https://www.superlogical.com/rex/docs/customize/key-sequences).
+## Copy mode and misc
+
+| Key | Does |
+|---|---|
+| `Ctrl+A [` | Copy mode, Rex's built-in vi-style copy mode |
+| `Ctrl+A ]` | Paste |
+| `Ctrl+A /` | Find |
+| `Ctrl+A :` or `?` | Command palette |
+| `Ctrl+A r` | Reload config |
+
+## Ghostty settings
+
+Rex keeps its look in the app's own settings. `init.lua` can't set those directly, so it has an action that applies your Ghostty values to them. Run it once from the palette (**Apply Ghostty Look**) or with `rex do apply_ghostty_look`. It sets the following:
+
+- Font JetBrainsMono NFP at 15, ligatures off, font smoothing on
+- Themes Rose Pine (dark) and zenbones-zenwritten-light (light)
+- Block cursor that doesn't blink, copy on select, Display P3
+- Focus follows mouse, inactive panes not faded
+
+`Cmd+C`/`Cmd+V` are already Rex defaults. Padding, line height, transparency and scrollback size aren't included. Set those in Rex Settings if you want them.
+
+## workmux
+
+workmux finds Rex on its own through `$REX_BLOCK`, and `zsh/.zshrc` sets `REX_SESSION`. `workmux/config.yaml` works with either backend, so nothing in it needed changing. To let workmux switch you to another session, for example after `workmux add` or from the dashboard, turn on **Settings › Rex Server › Remote Control**.
+
+## Not carried over
+
+- **Status bar and choose-tree format.** Rex draws its own tabs, sidebar and agent status.
+- **tmux-resurrect and continuum.** The Rex server keeps sessions alive. `workmux resurrect` covers worktree windows.
+- **vim-tmux-navigator.** In Neovim, `Ctrl+h/j/k/l` stays inside Neovim. Use `Shift+Arrows` to move between Rex panes.
+- **Marked panes, pane numbers, last-pane and last-window, refresh-client (`R`).** Rex has no equivalents.
+
+Sources: [Configuration](https://www.superlogical.com/rex/docs/customize/config), [Key Sequences](https://www.superlogical.com/rex/docs/customize/key-sequences), [Key Modes](https://www.superlogical.com/rex/docs/customize/key-modes), [Custom Actions](https://www.superlogical.com/rex/docs/customize/actions), [Lua API](https://www.superlogical.com/rex/docs/reference/lua), [workmux Rex guide](https://workmux.dev/guide/rex/).
