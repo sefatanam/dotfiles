@@ -102,6 +102,7 @@ Rex keeps its look in the app's own settings. `init.lua` can't set those directl
 - Font JetBrainsMono NFP at 15, ligatures off, font smoothing on
 - Themes Rose Pine (dark) and zenbones-zenwritten-light (light)
 - Block cursor that doesn't blink, copy on select, Display P3
+- Prefer generated titles: each tab and pane is named after the program running in it (nvim, lazygit, claude…), like tmux's `automatic-rename`
 - Inactive panes not faded. Focus follows mouse is turned **off**, so moving the trackpad never changes the focused pane
 
 `Cmd+C`/`Cmd+V` are already Rex defaults. Padding, line height, transparency and scrollback size aren't included. Set those in Rex Settings if you want them.
