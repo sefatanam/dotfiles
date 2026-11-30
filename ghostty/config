@@ -41,7 +41,7 @@ macos-non-native-fullscreen = true
 confirm-close-surface = false
 
 # ─── PERFORMANCE SETTINGS ───
-background-blur-radius = 0
+background-blur = false
 background-opacity = 1.0
 custom-shader-animation = false
 unfocused-split-opacity = 1.0

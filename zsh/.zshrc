@@ -36,3 +36,8 @@ eval "$(starship init zsh)"
 export PATH=$PATH:/Users/anam/.spicetify
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# Rex doesn't set REX_SESSION, which workmux needs; derive it from the current block.
+if [[ -n "$REX_BLOCK" && -z "$REX_SESSION" ]]; then
+  export REX_SESSION=$(rex block inspect "$REX_BLOCK" 2>/dev/null | awk '/^session:/{print $2}')
+fi

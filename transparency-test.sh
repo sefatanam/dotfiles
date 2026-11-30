@@ -80,11 +80,11 @@ expect_eq "unknown argument is rejected" "1" "$?"
 # --- Ghostty include -----------------------------------------------------------
 on_conf="$(transparency_render_ghostty on)"
 off_conf="$(transparency_render_ghostty off)"
-expect_has "on: translucent" "background-opacity = 0.85" "$on_conf"
-expect_has "on: blurred" "background-blur-radius = 20" "$on_conf"
+expect_has "on: translucent" "background-opacity = $TRANSPARENCY_OPACITY" "$on_conf"
+expect_has "on: blurred" "background-blur = $TRANSPARENCY_BLUR" "$on_conf"
 expect_has "on: no split dimming stacked on blur" "unfocused-split-opacity = 1.0" "$on_conf"
 expect_has "off: opaque" "background-opacity = 1.0" "$off_conf"
-expect_has "off: no blur" "background-blur-radius = 0" "$off_conf"
+expect_has "off: no blur" "background-blur = false" "$off_conf"
 
 # --- the command end to end (reload disabled) -------------------------------------
 export TRANSPARENCY_NO_RELOAD=1

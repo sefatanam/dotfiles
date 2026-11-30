@@ -117,7 +117,7 @@ rex.action{
   category = "Appearance",
   run   = function(ctx, args)
     local q = rex.client.queue
-    q("client.setting.terminal.typography.font", { value = "JetBrainsMono NFP" })
+    q("client.setting.terminal.typography.font", { value = "JetBrainsMono Nerd Font Propo" })  -- ghostty: JetBrainsMono NFP
     q("client.setting.terminal.typography.size", { value = 15 })
     q("client.setting.terminal.advanced_fonts.ligatures", { value = false })  -- font-feature = -liga
     q("client.setting.terminal.advanced_fonts.smoothing", { value = true })   -- font-thicken
