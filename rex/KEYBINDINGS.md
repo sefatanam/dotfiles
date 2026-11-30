@@ -52,7 +52,7 @@ Rex terms: tmux *window* = **tab**, *pane* = **pane**, *session* = **session**, 
 | `Ctrl+A x` | Close pane | |
 | `Ctrl+A Space` | Balance splits | closest Rex has to `select-layout -n` |
 | `Ctrl+A f`, `Alt+Cmd+Enter` | Float the current pane. In a tab with only one pane (or in a floating pane) it opens a new floating pane instead | Rex's own Float Pane does nothing in a one-pane tab |
-| `Alt+Cmd+M` | Minimize the floating pane you're in, then focus the next open floating pane (the tiled pane only when none are left) | Rex's own minimize always went back to the tiled pane |
+| `Alt+Cmd+M` | Minimize the floating pane you're in, then focus the next open floating pane (the tiled pane only when none are left). Press it again outside a floating pane to reopen the one you minimized last | Rex's own minimize only minimized, and always went back to the tiled pane |
 | `Ctrl+A m`, `Alt+Shift+Cmd+Enter` | Minimize all floating panes | |
 
 ### Floating panes by number
@@ -64,7 +64,7 @@ Rex shows minimized floating panes as pills along the bottom of the tab, with no
 | `Alt+Cmd+1`…`9` | Open floating pane 1–9 |
 | `Ctrl+A Tab` / `Ctrl+A Shift+Tab` | Next / previous floating pane. Keep pressing to go round them |
 | `Ctrl+A Shift+F`, `Alt+Cmd+0` | Numbered list of the floating panes, showing each one's program, folder and whether it's minimized. Type a number (10 and up work too) or a name, then `Enter` |
-| `Alt+Cmd+M` | Minimize the one you're in. Focus moves to the next open floating pane |
+| `Alt+Cmd+M` | Minimize the one you're in. Focus moves to the next open floating pane. Press it again from the background pane to reopen the last one you minimized |
 
 The numbers don't change when you minimize, restore or move panes. When you close one, the panes after it move down a number. The list's order can differ from the pills, so use the list when you're unsure which number is which.
 

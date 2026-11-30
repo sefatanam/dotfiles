@@ -168,25 +168,42 @@ rex.action{
 -- time-ordered), so a number doesn't change when panes are raised or minimized.
 
 -- The current tab's window and its floating layers, numbered 1..n.
-local function floating_layers(ctx)
+-- The tab (window) the action runs in and the layer of the focused pane. Rex doesn't
+-- always pass the focused pane (ctx.block_id is nil then), so fall back to the session's
+-- active tab and the pane focused in it, or floating-pane keys did nothing in that tab.
+local function current_tab(ctx)
   local v = rex.session.view{}
-  for _, w in ipairs(v and v.windows or {}) do
-    local mine, current = false, nil
+  local windows = v and v.windows or {}
+  local function layer_of(w, block_id)
     for _, layer in ipairs(w.layers or {}) do
       for _, b in ipairs(layer.blocks or {}) do
-        if b.block_id == ctx.block_id then mine = true; current = layer.layer_id end
+        if b.block_id == block_id then return layer end
       end
-    end
-    if mine then
-      local list = {}
-      for _, layer in ipairs(w.layers) do
-        if layer.kind == "floating" then list[#list + 1] = layer end
-      end
-      table.sort(list, function(a, b) return a.layer_id < b.layer_id end)
-      return list, current
     end
   end
-  return {}, nil
+  if ctx.block_id then
+    for _, w in ipairs(windows) do
+      local layer = layer_of(w, ctx.block_id)
+      if layer then return w, layer end
+    end
+  end
+  for _, w in ipairs(windows) do
+    if w.window_id == (ctx.window_id or v.active_window_id) then
+      return w, layer_of(w, w.focused_block_id)
+    end
+  end
+  if #windows == 1 then return windows[1], layer_of(windows[1], windows[1].focused_block_id) end
+end
+
+local function floating_layers(ctx)
+  local w, current = current_tab(ctx)
+  if not w then return {}, nil end
+  local list = {}
+  for _, layer in ipairs(w.layers or {}) do
+    if layer.kind == "floating" then list[#list + 1] = layer end
+  end
+  table.sort(list, function(a, b) return a.layer_id < b.layer_id end)
+  return list, current and current.layer_id
 end
 
 -- "lazygit ~/.dotfiles": the program and folder of a floating pane, like Rex's own pills.
@@ -224,30 +241,34 @@ end
 -- tiled pane when none is left open.
 rex.action{
   name  = "float_minimize",
-  title = "Minimize Floating Pane, Focus the Next",
+  title = "Minimize / Reopen Floating Pane",
   category = "Pane",
   run   = function(ctx, args)
-    local v = rex.session.view{}
-    for _, w in ipairs(v and v.windows or {}) do
-      local current
+    local w, current = current_tab(ctx)
+    if not w then return end
+    -- The last pane minimized in each tab, so pressing the key again outside a floating
+    -- pane brings that one back (a toggle).
+    local memo = (os.getenv("TMPDIR") or "/tmp/") .. "rex-last-minimized-" .. w.window_id:gsub("%W", "")
+    if not current or current.kind ~= "floating" then
+      local f = io.open(memo); local last = f and f:read("*l"); if f then f:close() end
+      local pick
       for _, layer in ipairs(w.layers or {}) do
-        for _, b in ipairs(layer.blocks or {}) do
-          if b.block_id == ctx.block_id then current = layer end
+        if layer.kind == "floating" and layer.state == "minimized" then
+          if layer.layer_id == last or not (pick and pick.layer_id == last) then pick = layer end
         end
       end
-      if current then
-        if current.kind ~= "floating" then return end   -- not in a floating pane: nothing to minimize
-        local _, err = rex.session.set_layer_state{ layer_id = current.layer_id, state = "minimized" }
-        if err ~= nil then error(err, 0) end
-        local top
-        for _, layer in ipairs(w.layers) do
-          if layer.kind == "floating" and layer.layer_id ~= current.layer_id
-             and layer.state ~= "minimized" then top = layer end
-        end
-        if top then show_layer(top) end
-        return
-      end
+      if pick then show_layer(pick) end
+      return
     end
+    local _, err = rex.session.set_layer_state{ layer_id = current.layer_id, state = "minimized" }
+    if err ~= nil then error(err, 0) end
+    local f = io.open(memo, "w"); if f then f:write(current.layer_id); f:close() end
+    local top
+    for _, layer in ipairs(w.layers) do
+      if layer.kind == "floating" and layer.layer_id ~= current.layer_id
+         and layer.state ~= "minimized" then top = layer end
+    end
+    if top then show_layer(top) end
   end,
 }
 
