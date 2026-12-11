@@ -109,6 +109,19 @@ rex.action{
   end,
 }
 
+-- tmux "bind -r Prefix { / }": swap once, then stay in resize mode so { and } keep
+-- swapping without the prefix (and arrows keep resizing), like tmux's repeat.
+rex.action{
+  name  = "move_repeat",
+  title = "Move Pane (repeatable)",
+  category = "Pane",
+  args  = { direction = "string" },
+  run   = function(ctx, args)
+    rex.client.queue("pane.move", { direction = args.direction })
+    rex.client.queue("client.mode.enter", { name = "resize" })
+  end,
+}
+
 -- Ghostty look (ghostty/config) applied to Rex's own settings. Run once from the
 -- palette ("Apply Ghostty Look") or `rex do apply_ghostty_look`.
 rex.action{
@@ -404,8 +417,10 @@ for i = 1, 9 do                                       -- base-index 1
 end
 rex.bind(P .. "0", "client.tab.goto", { index = 10 })  -- tab 10
 rex.bind(P .. "'", "tab_pick")                        -- tmux select-window prompt: any tab by number
-rex.bind("ctrl+left", "client.tab.previous")          -- bind -n C-Left
-rex.bind("ctrl+right", "client.tab.next")             -- bind -n C-Right
+-- rex.bind("ctrl+left", "client.tab.previous")          -- bind -n C-Left
+rex.bind("ctrl+left", "client.tab.previous")  -- migrated: ~/.tmux.conf:40
+-- rex.bind("ctrl+right", "client.tab.next")             -- bind -n C-Right
+rex.bind("ctrl+right", "client.tab.next")  -- migrated: ~/.tmux.conf:41
 
 -- Panes -----------------------------------------------------------------------
 -- Rex splits already start in the current pane's directory (tmux -c pane_current_path)
@@ -427,10 +442,14 @@ rex.bind(P .. "shift+down", "resize_repeat", { direction = "down" })
 rex.bind(P .. "shift+up", "resize_repeat", { direction = "up" })
 rex.bind(P .. "shift+right", "resize_repeat", { direction = "right" })
 
-rex.bind("shift+left", "pane.focus.left")      -- bind -n S-Arrows
-rex.bind("shift+down", "pane.focus.down")
-rex.bind("shift+up", "pane.focus.up")
-rex.bind("shift+right", "pane.focus.right")
+-- rex.bind("shift+left", "pane.focus.left")      -- bind -n S-Arrows
+rex.bind("shift+left", "pane.focus", { direction = "left" })  -- migrated: ~/.tmux.conf:44
+-- rex.bind("shift+down", "pane.focus.down")
+rex.bind("shift+down", "pane.focus", { direction = "down" })  -- migrated: ~/.tmux.conf:45
+-- rex.bind("shift+up", "pane.focus.up")
+rex.bind("shift+up", "pane.focus", { direction = "up" })  -- migrated: ~/.tmux.conf:46
+-- rex.bind("shift+right", "pane.focus.right")
+rex.bind("shift+right", "pane.focus", { direction = "right" })  -- migrated: ~/.tmux.conf:47
 
 rex.bind(P .. "x", "pane.close")
 -- vim-tmux-navigator: Ctrl+H/J/K/L moves between Rex panes from anywhere (Claude,
@@ -452,12 +471,12 @@ end
 
 rex.bind(P .. "z", "pane.zoom")
 rex.bind(P .. "space", "pane.balance")         -- select-layout -n (closest match)
-rex.bind(P .. "shift+[", "pane.move.up")       -- {  swap-pane -U
-rex.bind(P .. "shift+]", "pane.move.down")     -- }  swap-pane -D
+rex.bind(P .. "shift+[", "move_repeat", { direction = "up" })    -- {  bind -r swap-pane -U
+rex.bind(P .. "shift+]", "move_repeat", { direction = "down" })  -- }  bind -r swap-pane -D
 rex.bind(P .. "b", "pane.move_to_new_tab")     -- break-pane
 rex.bind(P .. "shift+1", "pane.move_to_new_tab") -- !
 rex.bind(P .. "f", "float_toggle")            -- float / dock the pane
-rex.bind("alt+cmd+enter", "float_toggle")      -- Rex default key: undock, press again to dock
+-- alt+cmd+enter: Rex default (Float Pane). Ctrl+A f is the float/dock toggle.
 rex.bind(P .. "m", "pane.minimize_all_floating")
 rex.bind(P .. "tab", "float_cycle", { step = 1 })         -- next floating pane (restores it)
 rex.bind(P .. "shift+tab", "float_cycle", { step = -1 })  -- previous floating pane
@@ -466,14 +485,22 @@ for i = 1, 9 do                                           -- floating pane 1-9, 
   rex.bind("alt+cmd+" .. i, "float_goto", { index = i })
 end
 rex.bind("alt+cmd+0", "float_pick")
-rex.bind("alt+cmd+m", "float_minimize")   -- Rex default key; now focuses the next open floating pane
+-- alt+cmd+m and alt+shift+cmd+enter: Rex defaults (minimize one / all floating panes).
+rex.bind(P .. "shift+m", "float_minimize")  -- minimize, focus next floating pane; again reopens the last one
 
--- Resize mode: arrows / hjkl, Shift for bigger steps, = balances
-for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right",
-                        left = "left", down = "down", up = "up", right = "right" }) do
+-- Resize mode, also tmux's bind -r repeat: after Ctrl+A Shift+Arrow or Ctrl+A { / },
+-- keep pressing the same keys without the prefix. Arrows, h j k l and Shift+Arrow resize
+-- by 5 (Shift+Arrow is exactly the tmux key), Shift+h j k l by 15, { } swap, = balances.
+for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   rex.bind("resize/" .. key, "pane.resize", { direction = dir, amount = 5 })
   rex.bind("resize/shift+" .. key, "pane.resize", { direction = dir, amount = 15 })
 end
+for _, dir in ipairs({ "left", "down", "up", "right" }) do
+  rex.bind("resize/" .. dir, "pane.resize", { direction = dir, amount = 5 })
+  rex.bind("resize/shift+" .. dir, "pane.resize", { direction = dir, amount = 5 })
+end
+rex.bind("resize/shift+[", "pane.move", { direction = "up" })
+rex.bind("resize/shift+]", "pane.move", { direction = "down" })
 rex.bind("resize/=", "pane.balance")
 rex.bind("resize/enter", "client.mode.exit")
 rex.bind("resize/escape", "client.mode.exit")
@@ -486,8 +513,10 @@ rex.bind(P .. "shift+0", "session.next")        -- )
 rex.bind(P .. "shift+4", "session.rename")      -- $
 rex.bind(P .. "w", "pane.go_to")                -- choose-tree
 rex.bind(P .. "ctrl+b", "workmux_sidebar")      -- run-shell "workmux sidebar"
-rex.bind("ctrl+down", "session.switch")         -- bind -n C-Down choose-session
-rex.bind("ctrl+up", "pane.go_to")               -- bind -n C-Up choose-tree
+-- rex.bind("ctrl+down", "session.switch")         -- bind -n C-Down choose-session
+rex.bind("ctrl+down", "session.switch")  -- migrated: ~/.tmux.conf:187
+-- rex.bind("ctrl+up", "pane.go_to")               -- bind -n C-Up choose-tree
+rex.bind("ctrl+up", "session.switch")  -- migrated: ~/.tmux.conf:188
 
 -- Popups (display-popup) ------------------------------------------------------
 rex.bind(P .. "ctrl+y", "popup", { command = { "lazygit" }, w = 0.9, h = 0.9, here = true, label = "lazygit" })
@@ -503,3 +532,12 @@ rex.bind(P .. "/", "client.find.open")
 -- Ghostty keybinds that drove tmux --------------------------------------------
 rex.bind("cmd+b", "pane.zoom")        -- ghostty: cmd+b sent C-a z
 rex.bind("cmd+s", "pane.split.down")  -- ghostty: cmd+s sent C-a s
+
+-- =============================================================================
+-- Migrated from Ghostty (~/.config/ghostty/config) — 2026-12-12
+-- =============================================================================
+rex.bind("cmd+c", "pane.copy")   -- :54 super+c=copy_to_clipboard
+rex.bind("cmd+v", "pane.paste")  -- :55 super+v=paste_from_clipboard
+
+-- WezTerm (~/.wezterm.lua): no key bindings to migrate.
+-- Alacritty (~/.config/alacritty/alacritty.toml): its two bindings have no Rex counterpart.

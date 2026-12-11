@@ -47,12 +47,14 @@ Rex terms: tmux *window* = **tab**, *pane* = **pane**, *session* = **session**, 
 | `Ctrl+A o` | Next pane | |
 | `Ctrl+A j` / `J` | Move pane to another tab (chooser) | join-pane. In your tmux, `j` was join, not focus down |
 | `Ctrl+A b` or `!` | Move pane to a new tab | break-pane |
-| `Ctrl+A {` / `}` | Move pane up / down | swap-pane |
+| `Ctrl+A {` / `}` | Move pane up / down, then keep pressing `{` / `}` without the prefix (resize mode) | `bind -r swap-pane` |
 | `Ctrl+A z`, `Cmd+B` | Zoom | `Cmd+B` came from Ghostty |
 | `Ctrl+A x` | Close pane | |
 | `Ctrl+A Space` | Balance splits | closest Rex has to `select-layout -n` |
-| `Ctrl+A f`, `Alt+Cmd+Enter` | Undock the current pane into a floating pane; press again in it to dock it back where it was. Does nothing in a tab's only pane | Rex's own Float Pane only undocks |
-| `Alt+Cmd+M` | Minimize the floating pane you're in, then focus the next open floating pane (the tiled pane only when none are left). Press it again outside a floating pane to reopen the one you minimized last | Rex's own minimize only minimized, and always went back to the tiled pane |
+| `Ctrl+A f` | Undock the current pane into a floating pane; press again in it to dock it back where it was. Does nothing in a tab's only pane | Rex's own Float Pane only undocks |
+| `Alt+Cmd+Enter` | Float the pane (Rex default) | |
+| `Alt+Cmd+M` | Minimize the floating window, or show it again (Rex default) | |
+| `Ctrl+A Shift+M` | Minimize the floating pane you're in, then focus the next open floating pane (the tiled pane only when none are left). Press it again outside a floating pane to reopen the one you minimized last | |
 | `Ctrl+A m`, `Alt+Shift+Cmd+Enter` | Minimize all floating panes | |
 
 ### Floating panes by number
@@ -64,7 +66,7 @@ Rex shows minimized floating panes as pills along the bottom of the tab, with no
 | `Alt+Cmd+1`…`9` | Open floating pane 1–9 |
 | `Ctrl+A Tab` / `Ctrl+A Shift+Tab` | Next / previous floating pane. Keep pressing to go round them |
 | `Ctrl+A Shift+F`, `Alt+Cmd+0` | Numbered list of the floating panes, showing each one's program, folder and whether it's minimized. Type a number (10 and up work too) or a name, then `Enter` |
-| `Alt+Cmd+M` | Minimize the one you're in. Focus moves to the next open floating pane. Press it again from the background pane to reopen the last one you minimized |
+| `Ctrl+A Shift+M` | Minimize the one you're in. Focus moves to the next open floating pane. Press it again from the background pane to reopen the last one you minimized |
 
 The numbers don't change when you minimize, restore or move panes. When you close one, the panes after it move down a number. The list's order can differ from the pills, so use the list when you're unsure which number is which.
 
@@ -72,8 +74,8 @@ The numbers don't change when you minimize, restore or move panes. When you clos
 
 Rex has no default resize keys. These come from `init.lua`, and they repeat like tmux's `bind -r`.
 
-1. Press `Ctrl+A Shift+Arrow`. The pane resizes by 5% and you're now in **resize mode**.
-2. Keep pressing arrows or `h j k l` to resize by 5%. Add `Shift` for 15%. Press `=` to balance.
+1. Press `Ctrl+A Shift+Arrow` (or `Ctrl+A {` / `}`). The pane resizes (or moves) and you're now in **resize mode**.
+2. Keep pressing `Shift+Arrow`, plain arrows or `h j k l` to resize by 5%, exactly like tmux's repeat. `Shift+h j k l` resize by 15%. `{` / `}` keep swapping panes. Press `=` to balance.
 3. Press `Enter` or `Escape` to leave.
 
 Resize mode ignores every other key, so you can't type into the terminal by mistake while you're in it. Unlike tmux, it doesn't end after a timeout. You leave it yourself.
