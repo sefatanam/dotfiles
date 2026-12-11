@@ -23,7 +23,7 @@ require("lazy").setup({
     lazy = true,
     version = false, -- always use the latest git commit
   },
-  install = { colorscheme = { "kanso-zen" } },
+  install = { colorscheme = { "terminal", "habamax" } },
   checker = {
     enabled = true,
     notify = false,

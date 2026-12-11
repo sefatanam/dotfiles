@@ -135,33 +135,6 @@ rex.action{
   end,
 }
 
--- Alt+Cmd+Enter: Rex's default is Float Pane, which moves the current pane out of its
--- split. In a tab with only one pane there is nothing to float and the key seems dead,
--- so with a single tiled pane (or when already floating) open a new floating pane instead.
-rex.action{
-  name  = "float_or_new",
-  title = "Float Pane, or New Floating Pane",
-  category = "Pane",
-  run   = function(ctx, args)
-    local v = rex.session.view{}
-    for _, w in ipairs(v and v.windows or {}) do
-      for _, layer in ipairs(w.layers or {}) do
-        for _, b in ipairs(layer.blocks or {}) do
-          if b.block_id == ctx.block_id then
-            if layer.kind == "tiled" and #layer.blocks > 1 then
-              rex.client.queue("pane.float")
-            else
-              rex.client.queue("pane.new_floating")
-            end
-            return
-          end
-        end
-      end
-    end
-    rex.client.queue("pane.new_floating")
-  end,
-}
-
 -- Floating panes by number -----------------------------------------------------
 -- Rex shows minimized floating panes as unnumbered pills with no keys. These number the
 -- floating panes in the current tab in the order they were made (layer IDs are
@@ -205,6 +178,69 @@ local function floating_layers(ctx)
   table.sort(list, function(a, b) return a.layer_id < b.layer_id end)
   return list, current and current.layer_id
 end
+
+-- Alt+Cmd+Enter: dock / undock, like Rex's own Float Pane but both ways. A tiled pane
+-- floats out of its split; pressing it again in that floating pane docks it back where
+-- it was (beside its old neighbour, same side and direction). Rex has no "dock" action,
+-- so this uses session.move_block. A tab's only pane is left alone: floating it would
+-- leave no tiled pane to dock it back beside.
+local undocked_from = {}   -- block_id -> { anchor, direction, side, ratio }
+
+local function first_block(node)
+  if node.block_id then return node.block_id end
+  if node.split then return first_block(node.split.before) end
+end
+
+-- Where block_id sits in a layout tree: its sibling's first block, and how to put it back.
+local function dock_spot(node, block_id)
+  local sp = node and node.split
+  if not sp then return nil end
+  if sp.before.block_id == block_id then
+    return { anchor = first_block(sp.after), direction = sp.direction, side = "before", ratio = sp.ratio }
+  elseif sp.after.block_id == block_id then
+    return { anchor = first_block(sp.before), direction = sp.direction, side = "after", ratio = sp.ratio }
+  end
+  return dock_spot(sp.before, block_id) or dock_spot(sp.after, block_id)
+end
+
+rex.action{
+  name  = "float_toggle",
+  title = "Float / Dock Pane",
+  category = "Pane",
+  run   = function(ctx, args)
+    local w, layer = current_tab(ctx)
+    if not (w and layer) then return end
+    local block_id = ctx.block_id or w.focused_block_id
+    if layer.kind == "tiled" then
+      if #layer.blocks < 2 then return end
+      undocked_from[block_id] = dock_spot(layer.layout, block_id)
+      rex.client.queue("pane.float")
+      return
+    end
+    -- Floating: dock beside the old neighbour if it is still tiled here, else any tiled pane.
+    local tiled = {}
+    for _, l in ipairs(w.layers or {}) do
+      if l.kind == "tiled" then
+        for _, b in ipairs(l.blocks or {}) do tiled[b.block_id] = true end
+      end
+    end
+    local spot = undocked_from[block_id]
+    if not (spot and tiled[spot.anchor]) then
+      spot = { anchor = next(tiled) }
+      for _, l in ipairs(w.layers or {}) do
+        if l.kind == "tiled" then spot.anchor = first_block(l.layout) or spot.anchor end
+      end
+    end
+    if not spot.anchor then return end
+    local _, err = rex.session.move_block{
+      block_id = block_id, anchor_block_id = spot.anchor,
+      direction = spot.direction, side = spot.side,
+      ratio = spot.ratio,
+    }
+    if err then error(tostring(err)) end
+    undocked_from[block_id] = nil
+  end,
+}
 
 -- "lazygit ~/.dotfiles": the program and folder of a floating pane, like Rex's own pills.
 local function layer_title(layer)
@@ -420,8 +456,8 @@ rex.bind(P .. "shift+[", "pane.move.up")       -- {  swap-pane -U
 rex.bind(P .. "shift+]", "pane.move.down")     -- }  swap-pane -D
 rex.bind(P .. "b", "pane.move_to_new_tab")     -- break-pane
 rex.bind(P .. "shift+1", "pane.move_to_new_tab") -- !
-rex.bind(P .. "f", "float_or_new")            -- float the pane (or open a new floating one)
-rex.bind("alt+cmd+enter", "float_or_new")      -- Rex default key, made to work in a one-pane tab
+rex.bind(P .. "f", "float_toggle")            -- float / dock the pane
+rex.bind("alt+cmd+enter", "float_toggle")      -- Rex default key: undock, press again to dock
 rex.bind(P .. "m", "pane.minimize_all_floating")
 rex.bind(P .. "tab", "float_cycle", { step = 1 })         -- next floating pane (restores it)
 rex.bind(P .. "shift+tab", "float_cycle", { step = -1 })  -- previous floating pane

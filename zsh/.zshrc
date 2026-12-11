@@ -41,3 +41,7 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$P
 if [[ -n "$REX_BLOCK" && -z "$REX_SESSION" ]]; then
   export REX_SESSION=$(rex block inspect "$REX_BLOCK" 2>/dev/null | awk '/^session:/{print $2}')
 fi
+export PATH=/opt/homebrew/opt/rustup/bin:$PATH
+
+# one-ticket local Mac patches: relink around git commands (~/.one-ticket-local/README.md)
+[ -f "$HOME/.one-ticket-local/git-wrapper.zsh" ] && source "$HOME/.one-ticket-local/git-wrapper.zsh"

@@ -21,21 +21,7 @@ _ide_helper.php
 __ignored
 
 **/.rtk 
-**/.serena
-**/graphify-out
-**/.claude
-**/.mcp.json
-**/CLAUDE.md
-**/.superpowers
-**/tasks/*.md
-**/AGENTS.md
-**/.agents
-**/.graphifyignore
-**/docs/agents
-skills-lock.json
-**/graft
 
-**/.claude/settings.local.json
 
 # Editor swap / backup files
 *.swp
@@ -43,3 +29,7 @@ skills-lock.json
 *.swn
 *~
 .*.sw[a-p]
+
+**/ignore/**
+
+**/.claude/settings.local.json

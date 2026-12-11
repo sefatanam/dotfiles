@@ -1,9 +1,12 @@
 -- Transparent mode (see CONTEXT.md): follow the on/off state written by the
--- `transparency` command. When on, rose-pine stops painting the editor background so
--- Ghostty's blur shows through; floats and the completion menu stay solid so they
+-- `transparency` command. When on, the editor background and gutter stop being painted
+-- so Ghostty's blur shows through; floats and the completion menu stay solid so they
 -- remain readable. The snacks explorer is the sidebar, so it follows the editor
 -- background, not the float panels. The state file is watched, so switching applies to
 -- running sessions without a restart.
+--
+-- This works on top of whatever colorscheme is active (normally `terminal`, see
+-- config/termtheme.lua): it runs after every ColorScheme and clears backgrounds there.
 
 local M = {}
 
@@ -23,39 +26,50 @@ function M.enabled()
   return first == "on"
 end
 
--- Groups rose-pine's transparency clears that should keep a solid panel background.
-local solid_groups = {
-  NormalFloat = { bg = "surface" },
-  FloatBorder = { fg = "muted", bg = "surface" },
-  FloatTitle = { fg = "foam", bg = "surface", bold = true },
-  Pmenu = { fg = "subtle", bg = "surface" },
-  PmenuExtra = { fg = "text", bg = "surface" },
-  PmenuKind = { fg = "foam", bg = "surface" },
-  WhichKeyFloat = { bg = "surface" },
-  WhichKeyNormal = { bg = "surface" },
-  TelescopeNormal = { fg = "subtle", bg = "surface" },
-  TelescopePromptNormal = { fg = "text", bg = "surface" },
-  TroubleNormal = { bg = "surface" },
+-- The gutter is painted a shade off the editor background; it goes clear too.
+local gutter_groups = {
+  "SignColumn", "LineNr", "LineNrAbove", "LineNrBelow", "CursorLineNr",
+  "CursorLineSign", "CursorLineFold", "FoldColumn",
+  "StatusLine", "StatusLineNC", "TabLineFill", "WinBar", "WinBarNC", "WinSeparator", "VertSplit",
 }
+local gutter_patterns = { "Sign", "^GitSigns", "^MiniDiff" }
 
-function M.rose_pine_opts(enabled)
-  return {
-    styles = { transparency = enabled },
-    highlight_groups = enabled and vim.deepcopy(solid_groups) or {},
-  }
+local function is_gutter(name)
+  if vim.tbl_contains(gutter_groups, name) then
+    return true
+  end
+  for _, p in ipairs(gutter_patterns) do
+    if name:find(p) then
+      return true
+    end
+  end
+  return false
 end
 
--- rose-pine deep-merges each setup() into its previous options, so overrides from
--- an earlier "on" would survive into "off". Clear them first.
-function M.apply()
-  local ok, rose_pine = pcall(require, "rose-pine")
-  if not ok then
-    return
+local function clear_backgrounds()
+  local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+  local editor_bg = normal.bg
+  local gutter_bg = vim.api.nvim_get_hl(0, { name = "SignColumn", link = false }).bg
+  for name, hl in pairs(vim.api.nvim_get_hl(0, {})) do
+    if not hl.link and hl.bg and (hl.bg == editor_bg or (hl.bg == gutter_bg and is_gutter(name))) then
+      hl.bg = nil
+      hl.ctermbg = nil
+      vim.api.nvim_set_hl(0, name, hl)
+    end
   end
-  require("rose-pine.config").options.highlight_groups = {}
-  rose_pine.setup(M.rose_pine_opts(M.enabled()))
+end
+
+local function on_colorscheme()
+  if M.enabled() then
+    clear_backgrounds()
+  end
+  vim.api.nvim_set_hl(0, "SnacksSidebar", M.enabled() and { bg = "NONE" } or { link = "NormalFloat" })
+end
+
+-- Re-run the colorscheme so turning transparency off brings the backgrounds back.
+function M.apply()
   local current = vim.g.colors_name
-  if current and current:find("^rose%-pine") then
+  if current then
     vim.cmd.colorscheme(current)
   end
 end
@@ -82,10 +96,6 @@ function M.sidebar(picker)
   end
 end
 
-local function define_sidebar_group()
-  vim.api.nvim_set_hl(0, "SnacksSidebar", M.enabled() and { bg = "NONE" } or { link = "NormalFloat" })
-end
-
 -- The command replaces the file with a rename, so watch the directory, not the file.
 local function watch()
   local file = M.state_file()
@@ -105,9 +115,9 @@ end
 function M.setup()
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = vim.api.nvim_create_augroup("TransparentMode", { clear = true }),
-    callback = define_sidebar_group,
+    callback = on_colorscheme,
   })
-  define_sidebar_group()
+  on_colorscheme()
   watch()
 end
 

@@ -51,7 +51,7 @@ Rex terms: tmux *window* = **tab**, *pane* = **pane**, *session* = **session**, 
 | `Ctrl+A z`, `Cmd+B` | Zoom | `Cmd+B` came from Ghostty |
 | `Ctrl+A x` | Close pane | |
 | `Ctrl+A Space` | Balance splits | closest Rex has to `select-layout -n` |
-| `Ctrl+A f`, `Alt+Cmd+Enter` | Float the current pane. In a tab with only one pane (or in a floating pane) it opens a new floating pane instead | Rex's own Float Pane does nothing in a one-pane tab |
+| `Ctrl+A f`, `Alt+Cmd+Enter` | Undock the current pane into a floating pane; press again in it to dock it back where it was. Does nothing in a tab's only pane | Rex's own Float Pane only undocks |
 | `Alt+Cmd+M` | Minimize the floating pane you're in, then focus the next open floating pane (the tiled pane only when none are left). Press it again outside a floating pane to reopen the one you minimized last | Rex's own minimize only minimized, and always went back to the tiled pane |
 | `Ctrl+A m`, `Alt+Shift+Cmd+Enter` | Minimize all floating panes | |
 
