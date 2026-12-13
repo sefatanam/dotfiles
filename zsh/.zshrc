@@ -45,3 +45,6 @@ export PATH=/opt/homebrew/opt/rustup/bin:$PATH
 
 # one-ticket local Mac patches: relink around git commands (~/.one-ticket-local/README.md)
 [ -f "$HOME/.one-ticket-local/git-wrapper.zsh" ] && source "$HOME/.one-ticket-local/git-wrapper.zsh"
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
