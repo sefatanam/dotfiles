@@ -43,6 +43,10 @@ if [[ -n "$REX_BLOCK" && -z "$REX_SESSION" ]]; then
 fi
 export PATH=/opt/homebrew/opt/rustup/bin:$PATH
 
+# Volta (Node toolchain manager): shims for node/npm/npx/yarn/pnpm
+export VOLTA_HOME="$HOME/.volta"
+case ":$PATH:" in *":$VOLTA_HOME/bin:"*) ;; *) export PATH="$VOLTA_HOME/bin:$PATH" ;; esac
+
 # one-ticket local Mac patches: relink around git commands (~/.one-ticket-local/README.md)
 [ -f "$HOME/.one-ticket-local/git-wrapper.zsh" ] && source "$HOME/.one-ticket-local/git-wrapper.zsh"
 
