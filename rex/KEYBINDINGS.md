@@ -127,7 +127,7 @@ Rex keeps its look in the app's own settings. `init.lua` can't set those directl
 
 One setting isn't in the action: pane headers. Set Settings › Interface › Panes › **Pane header behavior** to *Always show* to get a title bar on every pane with its running program.
 
-`Cmd+C`/`Cmd+V` are already Rex defaults. Padding, line height, transparency and scrollback size aren't included. Set those in Rex Settings if you want them.
+`Cmd+C`/`Cmd+V` are already Rex defaults. Pane padding is set to 0 by `apply_ghostty_look`. Line height, transparency and scrollback size aren't included. Set those in Rex Settings if you want them.
 
 ## workmux
 
