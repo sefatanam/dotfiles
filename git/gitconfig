@@ -23,7 +23,7 @@
 # it survives a different machine or username — a gitdir: path that doesn't
 # resolve fails silently, falling back to the default identity above.
 # See git/gitconfig.gitlab; setup.sh warns if this directory is missing.
-[includeIf "gitdir:~/Documents/repos/universal/"]
+[includeIf "gitdir:~/Documents/repos/work/"]
   path = ~/.dotfiles/git/gitconfig.gitlab
 
 [delta]
@@ -84,6 +84,9 @@
 
 [pull]
 	rebase = true
+
+[rebase]
+	autoStash = true
 
 [fetch]
 	prune = true

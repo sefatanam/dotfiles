@@ -1,5 +1,21 @@
 return {
   "folke/snacks.nvim",
+  init = function()
+    -- snacks still pads an empty right slot with 2 spaces unless this buffer var is false.
+    -- It must be set before the first draw: Neovim measures the gutter once and won't
+    -- shrink it later, so cover buffers that already exist (argv files) and every new one.
+    local function slim(buf)
+      vim.b[buf].snacks_statuscolumn_right = false
+    end
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      slim(buf)
+    end
+    vim.api.nvim_create_autocmd("BufNew", {
+      callback = function(ev)
+        slim(ev.buf)
+      end,
+    })
+  end,
   opts = {
     -- image        = { enabled = true, force = false, env = { SNACKS_GHOSTTY = true } },
     -- scroll       = { enabled = false }, -- scroll animation causes lag on large files
@@ -8,6 +24,13 @@ return {
     -- indent       = { enabled = false }, -- indent guides redraw on every scroll
     -- bigfile      = { enabled = true, size = 1.5 * 1024 * 1024, notify = true },
     words        = { enabled = false }, -- stops textDocument/documentHighlight requests firing on every CursorHold
+    -- Slim gutter: by default snacks reserves 2 cols left (mark/sign) + 2 cols right
+    -- (fold/git) around the number. Merge everything into the left slot (highest
+    -- priority wins per line) and drop the right slot via the autocmd in `init`.
+    statuscolumn = {
+      left = { "mark", "sign", "git", "fold" },
+      right = {},
+    },
     -- explorer     = {
     --   open = true,
     --   follow = true,
@@ -26,6 +49,11 @@ return {
           layout = {
             layout = { position = "right" },
           },
+          -- Transparent mode: the explorer is the sidebar, so it follows the editor
+          -- background rather than the solid float panels (config/transparency.lua).
+          on_show = function(picker)
+            require("config.transparency").sidebar(picker)
+          end,
         },
       },
     },

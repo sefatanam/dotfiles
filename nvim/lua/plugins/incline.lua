@@ -5,6 +5,11 @@ return {
     local helpers = require("incline.helpers")
     local navic = require("nvim-navic")
     local devicons = require("nvim-web-devicons")
+    -- Follows the colorscheme (selection colour), so it matches the terminal theme.
+    local function pill_bg()
+      local bg = vim.api.nvim_get_hl(0, { name = "Visual", link = false }).bg
+      return bg and string.format("#%06x", bg) or nil
+    end
     require("incline").setup({
       window = {
         padding = 0,
@@ -19,7 +24,7 @@ return {
         -- @REVIEW: Skip rendering for large files
         if vim.b[props.buf] and vim.b[props.buf].large_file then
           local filename = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(props.buf), ":t")
-          return { " ", filename, " ", guibg = "#44406e" }
+          return { " ", filename, " ", guibg = pill_bg() }
         end
 
         local filename = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(props.buf), ":t")
@@ -32,7 +37,7 @@ return {
           ft_icon and { " ", ft_icon, " ", guibg = ft_color, guifg = helpers.contrast_color(ft_color) } or "",
           " ",
           { filename, gui = modified and "bold,italic" or "bold" },
-          guibg = "#44406e",
+          guibg = pill_bg(),
         }
         -- @REVIEW: Only show navic breadcrumbs when focused (reduces LSP queries)
         if props.focused then

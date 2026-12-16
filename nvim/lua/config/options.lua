@@ -9,6 +9,7 @@ vim.opt.sidescrolloff = 5
 vim.opt.scrolloff = 5
 vim.opt.relativenumber = true -- Enable relative number
 vim.opt.number = true -- Also show the current line number
+vim.opt.numberwidth = 1 -- Size the number gutter to the file's digit count (default 4 reserves room for 3 digits)
 vim.opt.expandtab = true -- Convert tabs to spaces
 vim.opt.smartindent = true -- Enable smart indentation
 vim.opt.shiftwidth = 2 -- Number of spaces for each indentation level
