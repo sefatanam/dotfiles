@@ -143,9 +143,9 @@ rex.action{
     -- Ghostty had focus-follows-mouse on; off here on purpose (no focus change on trackpad move)
     q("client.setting.interface.splits_focus.focus_follows_mouse", { value = false })
     q("client.setting.interface.active_panes.fade", { value = "off" })      -- unfocused-split-opacity = 1
-    -- No border padding: content runs edge to edge (ghostty: window-padding-x/y = 0)
-    q("client.setting.interface.pane_padding.horizontal", { value = 0 })
-    q("client.setting.interface.pane_padding.vertical", { value = 0 })
+    -- 2px inset so text doesn't touch the pane edge (compact panes have no frame)
+    q("client.setting.interface.pane_padding.horizontal", { value = 2 })
+    q("client.setting.interface.pane_padding.vertical", { value = 2 })
     q("client.setting.interface.pane_padding.color", { value = "always" })  -- any leftover sub-cell gap takes the program's bg
     q("client.setting.interface.active_panes.active_border", { value = false })
     -- Compact pane surfaces: drops the inset frame/gap Rex draws around each pane
