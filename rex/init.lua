@@ -202,8 +202,8 @@ end
 -- Alt+Cmd+Enter: dock / undock, like Rex's own Float Pane but both ways. A tiled pane
 -- floats out of its split; pressing it again in that floating pane docks it back where
 -- it was (beside its old neighbour, same side and direction). Rex has no "dock" action,
--- so this uses session.move_block. A tab's only pane is left alone: floating it would
--- leave no tiled pane to dock it back beside.
+-- so this uses session.move_block. In a tab with only one pane it opens a new floating
+-- pane instead, as the old float-or-new binding did.
 local undocked_from = {}   -- block_id -> { anchor, direction, side, ratio }
 
 local function first_block(node)
@@ -232,7 +232,11 @@ rex.action{
     if not (w and layer) then return end
     local block_id = ctx.block_id or w.focused_block_id
     if layer.kind == "tiled" then
-      if #layer.blocks < 2 then return end
+      -- A lone pane has nothing to dock back beside, so open a new floating pane instead.
+      if #layer.blocks < 2 then
+        rex.client.queue("pane.new_floating")
+        return
+      end
       undocked_from[block_id] = dock_spot(layer.layout, block_id)
       rex.client.queue("pane.float")
       return
