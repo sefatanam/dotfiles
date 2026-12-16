@@ -4,7 +4,7 @@
 #
 # These are the pre-agreed seams: the command's state reader, state transition and
 # Ghostty renderer are pure functions (sourced with TRANSPARENCY_TESTING=1), and the
-# Neovim module's rose-pine option builder is pure Lua, run in a bare headless nvim.
+# Neovim module's state reader and highlight handling are plain Lua, run in a bare headless nvim.
 # Everything runs against a throwaway $XDG_STATE_HOME / $XDG_CONFIG_HOME; Ghostty is
 # never reloaded.
 #
@@ -120,28 +120,40 @@ emit("read_garbage", t.enabled())
 os.remove(t.state_file())
 emit("read_missing", t.enabled())
 
-local on, off = t.rose_pine_opts(true), t.rose_pine_opts(false)
-emit("on_transparency", on.styles.transparency)
-emit("on_float", on.highlight_groups.NormalFloat and on.highlight_groups.NormalFloat.bg)
-emit("on_pmenu", on.highlight_groups.Pmenu and on.highlight_groups.Pmenu.bg)
-emit("on_border", on.highlight_groups.FloatBorder and on.highlight_groups.FloatBorder.bg)
-emit("off_transparency", off.styles.transparency)
-emit("off_overrides", next(off.highlight_groups) == nil)
-
 emit("winhl", t.sidebar_winhl("Normal:SnacksNormal,NormalNC:SnacksNormalNC,NormalFloat:SnacksPickerList,FloatBorder:SnacksPickerListBorder,CursorLine:Visual"))
 
--- apply() against a stub rose-pine that deep-merges like the real one: "off" after
--- "on" must not keep the on-only highlight overrides.
-local cfg = { options = { highlight_groups = {} } }
-package.loaded["rose-pine.config"] = cfg
-package.loaded["rose-pine"] = {
-  setup = function(opts) cfg.options = vim.tbl_deep_extend("force", cfg.options, opts) end,
-}
+-- A tiny stand-in colorscheme: the editor, a gutter painted a shade off it, solid
+-- floats, and Visual, which shares the gutter colour but is not a gutter group.
+local function paint()
+  vim.api.nvim_set_hl(0, "Normal", { bg = 0x111111 })
+  vim.api.nvim_set_hl(0, "SignColumn", { bg = 0x222222 })
+  vim.api.nvim_set_hl(0, "LineNr", { bg = 0x222222 })
+  vim.api.nvim_set_hl(0, "Visual", { bg = 0x222222 })
+  vim.api.nvim_set_hl(0, "NormalFloat", { bg = 0x333333 })
+  vim.api.nvim_set_hl(0, "Pmenu", { bg = 0x333333 })
+  vim.api.nvim_set_hl(0, "FloatBorder", { bg = 0x333333 })
+end
+local function bg(name) return vim.api.nvim_get_hl(0, { name = name, link = false }).bg end
+local function link(name) return vim.api.nvim_get_hl(0, { name = name }).link end
+
+paint()
 f = io.open(t.state_file(), "w"); f:write("on\n"); f:close()
-t.apply()
+t.setup()
+emit("on_editor_clear", bg("Normal") == nil)
+emit("on_gutter_clear", bg("SignColumn") == nil and bg("LineNr") == nil)
+emit("on_float", bg("NormalFloat") == 0x333333)
+emit("on_pmenu", bg("Pmenu") == 0x333333)
+emit("on_border", bg("FloatBorder") == 0x333333)
+emit("on_non_gutter_kept", bg("Visual") == 0x222222)
+emit("on_sidebar", link("SnacksSidebar") == nil and bg("SnacksSidebar") == nil)
+
+-- Switching off live: the colorscheme repaints, and the ColorScheme hook must leave it.
 f = io.open(t.state_file(), "w"); f:write("off\n"); f:close()
-t.apply()
-emit("off_after_on_overrides", next(cfg.options.highlight_groups) == nil)
+paint()
+vim.cmd("doautocmd ColorScheme")
+emit("off_editor_kept", bg("Normal") == 0x111111)
+emit("off_gutter_kept", bg("SignColumn") == 0x222222)
+emit("off_sidebar", link("SnacksSidebar"))
 os.remove(t.state_file())
 io.write(table.concat(out, "\n") .. "\n")
 EOF
@@ -151,16 +163,19 @@ EOF
     expect_eq "nvim: on reads as enabled" "true" "$(field read_on)"
     expect_eq "nvim: garbage reads as disabled" "false" "$(field read_garbage)"
     expect_eq "nvim: missing reads as disabled" "false" "$(field read_missing)"
-    expect_eq "nvim: on turns rose-pine transparency on" "true" "$(field on_transparency)"
-    expect_eq "nvim: on keeps floats solid" "surface" "$(field on_float)"
-    expect_eq "nvim: on keeps the completion menu solid" "surface" "$(field on_pmenu)"
-    expect_eq "nvim: on keeps float borders solid" "surface" "$(field on_border)"
-    expect_eq "nvim: off leaves rose-pine transparency off" "false" "$(field off_transparency)"
-    expect_eq "nvim: off adds no highlight overrides" "true" "$(field off_overrides)"
+    expect_eq "nvim: on clears the editor background" "true" "$(field on_editor_clear)"
+    expect_eq "nvim: on clears the gutter background" "true" "$(field on_gutter_clear)"
+    expect_eq "nvim: on keeps floats solid" "true" "$(field on_float)"
+    expect_eq "nvim: on keeps the completion menu solid" "true" "$(field on_pmenu)"
+    expect_eq "nvim: on keeps float borders solid" "true" "$(field on_border)"
+    expect_eq "nvim: on keeps non-gutter groups that share the gutter colour" "true" "$(field on_non_gutter_kept)"
+    expect_eq "nvim: on makes the sidebar clear" "true" "$(field on_sidebar)"
     expect_eq "nvim: sidebar backgrounds point at SnacksSidebar, other mappings kept" \
         "Normal:SnacksSidebar,NormalNC:SnacksSidebar,NormalFloat:SnacksSidebar,FloatBorder:SnacksPickerListBorder,CursorLine:Visual" \
         "$(field winhl)"
-    expect_eq "nvim: switching off live drops the on-only overrides" "true" "$(field off_after_on_overrides)"
+    expect_eq "nvim: switching off live keeps the editor background" "true" "$(field off_editor_kept)"
+    expect_eq "nvim: switching off live keeps the gutter background" "true" "$(field off_gutter_kept)"
+    expect_eq "nvim: off links the sidebar to floats" "NormalFloat" "$(field off_sidebar)"
 else
     echo "⏭  nvim not installed - skipping Neovim module tests"
 fi

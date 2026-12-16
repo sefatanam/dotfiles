@@ -3,11 +3,18 @@
 
 echo "🔍 Validating tmux configuration..."
 
-# Check if tmux config is valid
-if tmux -f ~/.tmux.conf list-sessions -F '' 2>/dev/null; then
+# Source the config into a private, throwaway server. `list-sessions` against the
+# default socket fails whenever no server is running (the normal case under Rex), and
+# when one is running it ignores -f and reports on that server instead of this file.
+# `-f ~/.tmux.conf start-server` swallows config errors; `source-file` returns them.
+sock="tmux-validate-$$"
+if err=$(tmux -L "$sock" -f /dev/null start-server \; source-file ~/.tmux.conf 2>&1); then
     echo "✅ Tmux configuration syntax is valid"
+    tmux -L "$sock" kill-server >/dev/null 2>&1
 else
-    echo "❌ Tmux configuration has syntax errors"
+    tmux -L "$sock" kill-server >/dev/null 2>&1
+    echo "❌ Tmux configuration has errors:"
+    printf '   %s\n' "$err"
     exit 1
 fi
 
