@@ -8,7 +8,9 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 
 # Set a blazingly fast keyboard repeat rate
 defaults write NSGlobalDomain KeyRepeat -int 1
-defaults write NSGlobalDomain InitialKeyRepeat -int 10
+# InitialKeyRepeat = delay before repeat starts (units of 15ms). Higher = fewer accidental duplicate letters.
+# KeyRepeat stays 1 so holding backspace still deletes fast once it kicks in.
+defaults write NSGlobalDomain InitialKeyRepeat -int 25
 
 # Moving a macOS window by clicking anywhere on it (like on Linux)
 # https://mmazzarolo.com/blog/2022-04-16-drag-window-by-clicking-anywhere-on-macos/
