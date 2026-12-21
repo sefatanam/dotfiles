@@ -2,6 +2,7 @@ nerdfont: true
 files:
   symlink:
     - node_modules
+    - ".claude/settings.local.json"
     - "apps/*/node_modules"
     - "packages/*/node_modules"
     - "libs/*/node_modules"
@@ -12,3 +13,6 @@ files:
     - "packages/*/.env"
     - "libs/*/.env"
     - "services/*/.env"
+
+post_create:
+  - "dev-changes status >/dev/null 2>&1 && { dev-changes apply || echo 'dev-changes: needs attention' >&2; } || true"

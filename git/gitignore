@@ -32,4 +32,5 @@ __ignored
 
 **/ignore/**
 
+
 **/.claude/settings.local.json

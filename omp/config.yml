@@ -44,7 +44,7 @@ hideThinkingBlock: true
 tools:
   approvalMode: yolo
 startup:
-  showSplash: true
+  showSplash: false
 compaction:
   thresholdPercent: 60
   thresholdTokens: 150000
