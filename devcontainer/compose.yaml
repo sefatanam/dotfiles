@@ -1,0 +1,39 @@
+services:
+  dev:
+    build:
+      context: .
+      args:
+        NODE_TAG: 22-trixie
+    image: dev-node:22-trixie
+    init: true
+    user: node
+    working_dir: /app
+    # delta's Rosé Pine colors come from bat's cache.
+    command: sh -c "bat cache --build; exec sleep infinity"
+    environment:
+      TERM: xterm-256color
+      COLORTERM: truecolor
+      SSH_AUTH_SOCK: /run/ssh-agent.sock
+      GIT_SSH_COMMAND: ssh -o IgnoreUnknown=UseKeychain
+      GIT_CONFIG_GLOBAL: /home/node/.dotfiles/git/gitconfig
+    volumes:
+      # My real config files, both ways: a change here is a change on the Mac.
+      # To add a tool: install it in the Dockerfile, then add its folder here.
+      - ${HOME}/.dotfiles/nvim:/home/node/.config/nvim
+      - ${HOME}/.dotfiles/lazygit:/home/node/.config/lazygit
+      - ${HOME}/.dotfiles/bat:/home/node/.config/bat
+      - ${HOME}/.dotfiles/git:/home/node/.dotfiles/git
+      # SSH: public files only, read-only. The private keys stay in the Mac's agent.
+      - /run/host-services/ssh-auth.sock:/run/ssh-agent.sock
+      - ${HOME}/.ssh/config:/home/node/.ssh/config:ro
+      - ${HOME}/.ssh/known_hosts:/home/node/.ssh/known_hosts:ro
+      - ${HOME}/.ssh/allowed_signers:/home/node/.ssh/allowed_signers:ro
+      - ${HOME}/.ssh/id_ed25519.pub:/home/node/.ssh/id_ed25519.pub:ro
+      - ${HOME}/.ssh/id_ed25519_gitlab.pub:/home/node/.ssh/id_ed25519_gitlab.pub:ro
+      # Neovim plugins, shared by all repos
+      - nvim:/home/node/.local/share/nvim
+
+volumes:
+  nvim:
+    name: dev-nvim
+    external: true

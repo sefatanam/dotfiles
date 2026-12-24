@@ -1,0 +1,14 @@
+services:
+  dev:
+    extends:
+      file: ${HOME}/.dotfiles/devcontainer/compose.yaml
+      service: dev
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  nvim:
+    name: dev-nvim
+    external: true
