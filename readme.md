@@ -196,4 +196,5 @@ For the secret/machine-specific ones it *does* check and remind you about, see
 | `rex/init.lua` | Rex config: the tmux keys on the same `Ctrl+A` prefix, popups as floating panes, and actions for the Ghostty look and workmux. Cheat sheet in [`rex/KEYBINDINGS.md`](rex/KEYBINDINGS.md) | `rex config check && rex config reload` (after editing) |
 | `transparency-test.sh` | Tests the `transparency` command and its Neovim module | `./transparency-test.sh` |
 | `vscode/*.code-profile.json` | VS Code profile exports | VS Code → Profiles → Import Profile |
+| `claude/` | Claude Code status line in the terminal's own colors: project, model, effort, activity, tokens, path, branch, then trail's line. `setup.sh` links `statusline.cjs` into `~/.claude` and merges `claude/settings.json` into `~/.claude/settings.json`, keeping your other settings | `./setup.sh` (after changing `claude/settings.json`; script edits are live) |
 | `omp/config.yml` | Snapshot of `~/.omp/agent/config.yml`; `setup.sh` auto-seeds it on a fresh machine but never re-exports it | after changing omp settings: `cp ~/.omp/agent/config.yml omp/config.yml` |
