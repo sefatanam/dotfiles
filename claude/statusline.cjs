@@ -185,6 +185,7 @@ function row1(data, width) {
 // Trail paints with fixed RGB; move each colour to the nearest terminal slot.
 const TRAIL_COLORS = { "38;5;244": 90, "38;5;251": 39, "38;2;84;111;255": C.blue, "38;2;224;165;68": C.yellow };
 const TRAIL_SEP = "\x1b[38;5;244m · \x1b[0m";
+const TRAIL_MARK = "\x1b[38;5;244m◤ \x1b[0m";
 
 function trailRow(raw, projectDir) {
   // Always the copy in the home folder: a cloned repo could ship its own.
@@ -197,7 +198,11 @@ function trailRow(raw, projectDir) {
     stdio: ["pipe", "pipe", "ignore"],
     env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
   });
-  return " " + out
+  // Row 1 names the project already. Only an exact match goes, so a change in
+  // trail's format can't hide some other item.
+  const named = `${TRAIL_MARK}\x1b[38;5;251m${path.basename(projectDir)}\x1b[0m${TRAIL_SEP}`;
+  const rest = out.startsWith(named) ? TRAIL_MARK + out.slice(named.length) : out;
+  return " " + rest
     .split("\n")
     .flatMap((line) => line.split(TRAIL_SEP))
     .filter((part) => part.trim() && !/ctx \d+%/.test(part)) // row 1 has the context already
