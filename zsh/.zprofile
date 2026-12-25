@@ -5,3 +5,6 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # new terminal/tmux pane (double PATH prepends, plugins sourced twice, etc).
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac

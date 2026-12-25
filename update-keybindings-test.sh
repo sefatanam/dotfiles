@@ -208,7 +208,7 @@ echo "--- Neovim ---"
 nv=$(render_nvim_rows)
 expect_ge "nvim mappings parsed" 20 "$(rows_of render_nvim_rows)"
 expect_has "nvim leader rendered as SPACE" "SPACEfs" "$nv"
-expect_has "nvim finds plugin table-literal keys" "SPACEac" "$nv"
+expect_has "nvim finds plugin table-literal keys" "SPACEoa" "$nv"
 expect_has "nvim parses plain-letter keymaps" "D	" "$nv"
 expect_has "nvim carries the action" "Delete" "$nv"
 # Guards the off-by-one-RLENGTH bug that shredded keys into fragments.

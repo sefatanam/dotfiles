@@ -1,7 +1,8 @@
 #!/bin/bash
 # Validates the declarative install.conf convention (see setup.sh and
 # readme.md "Adding a new tool"). Run this after adding or editing any
-# install.conf. Touches only a throwaway sandbox $HOME, never the real one.
+# install.conf. Writes only to a throwaway sandbox $HOME. The real one is read,
+# to check that its links and state still match the repo.
 
 set -euo pipefail
 
@@ -197,6 +198,44 @@ else
         *) bad "$state_file holds '$state_now' - expected on or off" ;;
     esac
 fi
+
+# --- 7. Every declared link is in place in the real $HOME ----------------------------
+# Read-only. setup.sh leaves an existing real file alone with only a warning, so
+# without this the repo's copy can sit unused.
+links_ok=1
+for conf in "$ROOT"/*/install.conf; do
+    [ -f "$conf" ] || continue
+    dir="$(dirname "$conf")"
+    platform=""
+    while IFS= read -r raw || [ -n "$raw" ]; do
+        line="$(_install_conf_normalize "$raw")"
+        [ -z "$line" ] && continue
+        directive="${line%% *}"
+        rest="${line#* }"
+        [ "$directive" = "PLATFORM" ] && platform="$rest"
+        [ "$directive" = "LINK" ] || continue
+        if [ -n "$platform" ] && [ "$platform" != "$(_dotfiles_os)" ]; then
+            continue
+        fi
+        src="${rest%% -> *}"
+        dest="${rest#* -> }"
+        dest="${dest/#\~/$HOME}"
+        abs_src="$dir/$src"
+        [ "$src" = "." ] && abs_src="$dir"
+
+        if [ -L "$dest" ]; then
+            target="$(readlink "$dest")"
+            [ "$target" = "$abs_src" ] && continue
+            bad "$dest points at $target, not $abs_src - run ./setup.sh"
+        elif [ -e "$dest" ]; then
+            bad "$dest is a real file, so $abs_src is unused - back it up and run ./setup.sh"
+        else
+            bad "$dest is not linked - run ./setup.sh"
+        fi
+        links_ok=0
+    done < "$conf"
+done
+[ "$links_ok" -eq 1 ] && ok "every declared link is in place"
 
 echo
 if [ "$fail" -eq 0 ]; then
