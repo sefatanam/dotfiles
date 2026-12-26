@@ -120,6 +120,40 @@ symlink() {
     success "Linked $dest"
 }
 
+# --- Private local file -----------------------------------------------------
+
+# Creates the gitignored local.zsh from its template (all comments, so it's
+# safe as is) and offers to open it. Called from main, not post_install:
+# setup-validate.sh runs post_install against the real repo.
+ensure_local_zsh() {
+    local file="$1/zsh/.local/share/zsh/local.zsh" reply=""
+
+    if [ -e "$file" ] || [ -L "$file" ]; then
+        return 0
+    fi
+    if [ "$DRY_RUN" -eq 1 ]; then
+        info "[dry-run] Would create $file from its template"
+        return 0
+    fi
+    if ! cp "$file.example" "$file"; then
+        warn "Could not create $file"
+        return 0
+    fi
+    success "Created $file"
+
+    # Not confirm_or_abort: that answers yes for --yes, which would open an
+    # editor in an unattended run.
+    if [ "$FORCE_YES" -eq 1 ] || [ ! -t 0 ] || [ ! -t 1 ] || [ -z "${EDITOR:-}" ]; then
+        info "Add your private aliases there any time."
+        return 0
+    fi
+    read -r -p "Add your private aliases to local.zsh now? [y/N] " reply || true
+    if [[ "$reply" =~ ^[Yy]$ ]]; then
+        # Through sh, as git does, so EDITOR can hold arguments ("code --wait").
+        sh -c "$EDITOR \"\$1\"" sh "$file" || warn "Editor failed. Edit $file yourself."
+    fi
+}
+
 # --- Post-setup reminders ---------------------------------------------------
 #
 # The steps setup.sh deliberately cannot do: anything that is a secret (SSH
@@ -200,11 +234,6 @@ EOF
 $(_declared_includeif_dirs "$root")
 EOF
 
-    # Gitignored files with committed templates.
-    if [ ! -f "$root/zsh/.local/share/zsh/local.zsh" ]; then
-        remind "Missing zsh/.local/share/zsh/local.zsh (gitignored: network/client details)
-      cp zsh/.local/share/zsh/local.zsh.example zsh/.local/share/zsh/local.zsh"
-    fi
     if [ ! -f "$root/zsh/private" ]; then
         remind "Missing zsh/private (secrets/API keys, scrubbed by the commit hooks)
       Create it with 'export KEY=value' lines. See git/README.md §6."
@@ -217,7 +246,7 @@ print_reminders() {
 
     echo
     if [ "${#REMINDERS[@]}" -eq 0 ]; then
-        success "Manual steps: nothing outstanding — keys, agent and local files all present."
+        success "Manual steps: nothing outstanding."
         return
     fi
 
@@ -261,6 +290,7 @@ main() {
     ensure_git_hooks "$root"
     all_links
     post_install
+    ensure_local_zsh "$root"
 
     if [ "$DRY_RUN" -eq 1 ]; then
         echo -e "\n${BLUE}🔍 Dry run complete — nothing was changed.${NC}"

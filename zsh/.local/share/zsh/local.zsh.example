@@ -1,11 +1,10 @@
-# local.zsh.example - Template for local.zsh (gitignored, never committed).
+# local.zsh - Private settings for this machine (gitignored, never committed).
 #
-# Copy this to local.zsh on each machine and fill in real values. Anything
+# setup.sh creates local.zsh from local.zsh.example when it's missing. Put real
+# values in local.zsh, never in the committed .example file. Anything
 # with a network address, VPN route, internal hostname, or client/company
 # name that shouldn't be public belongs here instead of aliases.zsh or
 # work.zsh.
-#
-#   cp zsh/.local/share/zsh/local.zsh.example zsh/.local/share/zsh/local.zsh
 #
 # Example shape (not real values):
 #

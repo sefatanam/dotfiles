@@ -36,18 +36,16 @@ Setup asks before it installs anything from the [Brewfile](brew/Brewfile). It th
 2. Turns on this repo's git hooks.
 3. Makes every link listed in [`links.sh`](links.sh).
 4. Rebuilds bat's theme cache, adds the Claude Code status line, and copies omp's settings.
-5. Prints the steps it can't do for you.
+5. Creates `local.zsh` if it's missing, and offers to open it if `$EDITOR` is set.
+6. Prints the steps it can't do for you.
 
 It never overwrites a real file. If it says `Existing ~/.gitconfig left alone`, move that file
 away and run setup again.
 
 ### 3. Add your private files
 
-```bash
-cp zsh/.local/share/zsh/local.zsh.example zsh/.local/share/zsh/local.zsh
-```
-
-- **`local.zsh`** is for private addresses, VPN routes and company names. Git ignores it.
+- **`zsh/.local/share/zsh/local.zsh`** is for private addresses, VPN routes and company names. Setup
+  creates it for you, and git ignores it. It's fine to leave it as is.
 - **`zsh/private`** is for API keys. Fill in the values, then follow [Secrets](#secrets).
 
 ### 4. Install what the Brewfile doesn't cover
@@ -153,7 +151,7 @@ Setup checks these every time and prints only what's missing.
 | `~/.ssh/allowed_signers` | Add one `email ssh-ed25519 AAAA...` line per signing key. Only needed to verify signatures |
 | Keys in ssh-agent | `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`, once per key |
 | A folder named in an `includeIf` | Create it by cloning your work repos there, or change the path in `git/gitconfig` |
-| `local.zsh` or `zsh/private` | See [step 3](#3-add-your-private-files) |
+| `zsh/private` | See [step 3](#3-add-your-private-files) |
 
 **Don't ignore the `includeIf` one.** Git gives no error when that folder is missing. It just
 uses your personal email on work commits.

@@ -73,6 +73,108 @@ else
     bad "symlink mishandled a missing source"
 fi
 
+# ensure_local_zsh, in the same fixture repo. The fake editor leaves a marker,
+# so a test can tell whether it was opened.
+local_zsh="$fixtures/zsh/.local/share/zsh/local.zsh"
+mkdir -p "$(dirname "$local_zsh")"
+echo "# template" > "$local_zsh.example"
+real_editor="${EDITOR:-}"
+EDITOR="touch '$fixtures/editor-opened'; :"
+
+DRY_RUN=1
+ensure_local_zsh "$fixtures" >/dev/null
+DRY_RUN=0
+if [ ! -e "$local_zsh" ]; then
+    ok "ensure_local_zsh creates nothing in a dry run"
+else
+    bad "ensure_local_zsh created local.zsh in a dry run"
+fi
+
+ensure_local_zsh "$fixtures" </dev/null >/dev/null
+if cmp -s "$local_zsh" "$local_zsh.example"; then
+    ok "ensure_local_zsh creates local.zsh from its template"
+else
+    bad "ensure_local_zsh did not create local.zsh from its template"
+fi
+
+echo "mine" > "$local_zsh"
+ensure_local_zsh "$fixtures" </dev/null >/dev/null
+if [ "$(cat "$local_zsh")" = "mine" ]; then
+    ok "ensure_local_zsh leaves an existing local.zsh alone"
+else
+    bad "ensure_local_zsh overwrote an existing local.zsh"
+fi
+
+# script(1) gives each run a real terminal, so only the flag or the answer
+# decides whether the editor opens. Never fails, so a broken run still reaches the
+# check after it. Usage: on_terminal <answer> <FORCE_YES> <EDITOR> [command]
+on_terminal() {
+    rm -f "$local_zsh" "$fixtures/editor-opened"
+    # The sleep holds input open: script sends end-of-file the moment it closes,
+    # which can reach the prompt before the answer does.
+    { printf '%s\n' "$1"; sleep 1; } | EDITOR="$3" script -q /dev/null /bin/bash -c \
+        'source "$1/setup.sh"; FORCE_YES="$3"; eval "$4"; echo carried-on' \
+        _ "$ROOT" "$fixtures" "$2" "${4:-ensure_local_zsh "\$2"}" 2>&1 || true
+}
+
+on_terminal y 0 "$EDITOR" >/dev/null
+if [ -e "$fixtures/editor-opened" ]; then
+    ok "ensure_local_zsh opens the editor on yes"
+else
+    bad "ensure_local_zsh did not open the editor on yes"
+fi
+
+on_terminal n 0 "$EDITOR" >/dev/null
+if [ -e "$local_zsh" ] && [ ! -e "$fixtures/editor-opened" ]; then
+    ok "ensure_local_zsh does not open the editor on no"
+else
+    bad "ensure_local_zsh mishandled a no"
+fi
+
+on_terminal y 1 "$EDITOR" >/dev/null
+if [ -e "$local_zsh" ] && [ ! -e "$fixtures/editor-opened" ]; then
+    ok "ensure_local_zsh never opens an editor with --yes"
+else
+    bad "ensure_local_zsh opened an editor with --yes"
+fi
+
+# One end at a time, so each of the two terminal checks is tested by itself.
+on_terminal y 0 "$EDITOR" 'echo y | ensure_local_zsh "$2"' >/dev/null
+if [ -e "$local_zsh" ] && [ ! -e "$fixtures/editor-opened" ]; then
+    ok "ensure_local_zsh does not open the editor when input is piped"
+else
+    bad "ensure_local_zsh opened an editor with piped input"
+fi
+
+on_terminal y 0 "$EDITOR" 'ensure_local_zsh "$2" >/dev/null' >/dev/null
+if [ -e "$local_zsh" ] && [ ! -e "$fixtures/editor-opened" ]; then
+    ok "ensure_local_zsh does not open the editor when output is redirected"
+else
+    bad "ensure_local_zsh opened an editor with redirected output"
+fi
+
+no_editor_out="$(on_terminal y 0 "")"
+if [ -e "$local_zsh" ] && [[ "$no_editor_out" == *"any time"* ]]; then
+    ok "ensure_local_zsh skips the question when EDITOR is not set"
+else
+    bad "ensure_local_zsh mishandled an unset EDITOR"
+fi
+
+editor_out="$(on_terminal y 0 false)"
+if [[ "$editor_out" == *"Editor failed"*"carried-on"* ]]; then
+    ok "ensure_local_zsh carries on when the editor fails"
+else
+    bad "ensure_local_zsh stopped when the editor failed"
+fi
+
+rm -f "$local_zsh" "$local_zsh.example" "$fixtures/editor-opened"
+if template_out="$(ensure_local_zsh "$fixtures" 2>/dev/null </dev/null)" && [[ "$template_out" == *"Could not create"* ]]; then
+    ok "ensure_local_zsh warns about a missing template and carries on"
+else
+    bad "ensure_local_zsh mishandled a missing template"
+fi
+EDITOR="$real_editor"
+
 DOTFILES_ROOT="$ROOT"
 rm -rf "$sandbox"
 mkdir -p "$sandbox"
