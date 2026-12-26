@@ -53,6 +53,9 @@ away and run setup again.
 - **Apps:** Rex, AeroSpace, Alacritty, WezTerm and tuicr. Their configs are linked already, so
   install only the ones you use.
 - **Node:** run `volta install node`, then `./setup.sh` again. The Claude Code status line needs it.
+- **trail:** after Node, run `npm install -g @trailhq/trail-code`. Update it with `trail upgrade`.
+  Keep npm packages out of the Brewfile: Homebrew hides Volta's folder from npm, which causes a false
+  "cannot find command" warning.
 
 ### 5. Finish the manual steps
 
