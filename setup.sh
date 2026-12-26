@@ -90,102 +90,34 @@ ensure_git_hooks() {
     success "Git hooks wired to $hooks"
 }
 
-# --- Declarative per-tool install recipes -----------------------------------
+# --- Links ------------------------------------------------------------------
 #
-# Every tool declares how it reaches $HOME (and any one-off command to run
-# after linking) in its own
-# <tool>/install.conf instead of getting a bespoke ensure_<tool>() function
-# here. One line per directive:
-#
-#   PLATFORM darwin              # optional; restricts the whole file to an OS
-#   LINK <src> -> <dest>         # src is relative to the tool's own dir
-#   POST <shell command>         # run with CWD set to the tool's own dir
-#
-# See readme.md ("Adding a new tool") for the full convention.
+# links.sh holds the list of links and the post-install steps.
 
-_dotfiles_os() {
-    case "$(uname -s)" in
-        Darwin) echo darwin ;;
-        *) echo other ;;
-    esac
-}
+DOTFILES_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$DOTFILES_ROOT/links.sh"
 
-# Strips comments and leading/trailing whitespace from one install.conf line.
-# Shared with setup-validate.sh's static check, so the parsing rules only
-# live in one place.
-_install_conf_normalize() {
-    local line="$1"
-    line="${line%%#*}"
-    printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
-}
+# symlink <path in this repo> <destination>
+# Not named "link": macOS ships /bin/link, which makes hard links.
+symlink() {
+    local src="$DOTFILES_ROOT/$1" dest="$2"
 
-_apply_declared_link() {
-    local tool="$1" dir="$2" spec="$3"
-    local src="${spec%% -> *}"
-    local dest="${spec#* -> }"
-    dest="${dest/#\~/$HOME}"
-    local abs_src="$dir/$src"
-    [ "$src" = "." ] && abs_src="$dir"
-
-    if [ ! -e "$abs_src" ]; then
-        warn "$tool: install.conf points at missing $abs_src"
+    if [ ! -e "$src" ]; then
+        warn "links.sh points at missing $src"
         return
     fi
     if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-        warn "$tool: existing $dest left alone (back it up and re-run)"
+        warn "Existing $dest left alone (back it up and re-run)"
         return
     fi
     if [ "$DRY_RUN" -eq 1 ]; then
-        info "[dry-run] $tool: would link $dest -> $abs_src"
+        info "[dry-run] Would link $dest -> $src"
         return
     fi
 
     mkdir -p "$(dirname "$dest")"
-    ln -sfn "$abs_src" "$dest"
-    success "$tool: linked $dest"
-}
-
-apply_declared_installs() {
-    local root="$1"
-    local conf dir tool platform raw line directive rest
-
-    for conf in "$root"/*/install.conf; do
-        [ -f "$conf" ] || continue
-        dir="$(dirname "$conf")"
-        tool="$(basename "$dir")"
-        platform=""
-
-        while IFS= read -r raw || [ -n "$raw" ]; do
-            line="$(_install_conf_normalize "$raw")"
-            [ -z "$line" ] && continue
-
-            directive="${line%% *}"
-            rest="${line#* }"
-
-            case "$directive" in
-                PLATFORM)
-                    platform="$rest"
-                    ;;
-                LINK|POST)
-                    if [ -n "$platform" ] && [ "$platform" != "$(_dotfiles_os)" ]; then
-                        continue
-                    fi
-                    if [ "$directive" = "LINK" ]; then
-                        _apply_declared_link "$tool" "$dir" "$rest"
-                    elif [ "$DRY_RUN" -eq 1 ]; then
-                        info "[dry-run] $tool: would run POST: $rest"
-                    else
-                        info "Running $tool post-install..."
-                        (cd "$dir" && eval "$rest")
-                        success "$tool post-install done."
-                    fi
-                    ;;
-                *)
-                    warn "$conf: unknown install.conf directive '$directive'"
-                    ;;
-            esac
-        done < "$conf"
-    done
+    ln -sfn "$src" "$dest"
+    success "Linked $dest"
 }
 
 # --- Post-setup reminders ---------------------------------------------------
@@ -322,12 +254,13 @@ main() {
         esac
     done
 
-    local root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    local root="$DOTFILES_ROOT"
 
     ensure_homebrew
     apply_brew_bundle "$root/$BREWFILE"
     ensure_git_hooks "$root"
-    apply_declared_installs "$root"
+    all_links
+    post_install
 
     if [ "$DRY_RUN" -eq 1 ]; then
         echo -e "\n${BLUE}🔍 Dry run complete — nothing was changed.${NC}"

@@ -12,7 +12,7 @@ Everything in this folder and what every single key in [`gitconfig`](gitconfig) 
 
 ## 1. How this is wired
 
-`git/install.conf` declares two links from your home directory straight into this folder:
+`links.sh` lists two links from your home directory straight into this folder:
 
 ```
 ~/.gitconfig        -> ~/.dotfiles/git/gitconfig

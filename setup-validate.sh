@@ -1,8 +1,7 @@
 #!/bin/bash
-# Validates the declarative install.conf convention (see setup.sh and
-# readme.md "Adding a new tool"). Run this after adding or editing any
-# install.conf. Writes only to a throwaway sandbox $HOME. The real one is read,
-# to check that its links and state still match the repo.
+# Checks setup.sh and links.sh. Run this after editing either. Writes only to a
+# throwaway sandbox $HOME. The real one is read, to check that its links and
+# state still match the repo.
 
 set -euo pipefail
 
@@ -13,141 +12,116 @@ fail=0
 ok()   { echo "✅ $1"; }
 bad()  { echo "❌ $1"; fail=1; }
 
-# --- 1. Every real install.conf in the repo parses cleanly -----------------
-for conf in "$ROOT"/*/install.conf; do
-    [ -f "$conf" ] || continue
-    tool="$(basename "$(dirname "$conf")")"
-    while IFS= read -r raw || [ -n "$raw" ]; do
-        line="$(_install_conf_normalize "$raw")"
-        [ -z "$line" ] && continue
-        directive="${line%% *}"
-        case "$directive" in
-            PLATFORM|LINK|POST) ;;
-            *) bad "$tool/install.conf: unknown directive '$directive'" ;;
-        esac
-        if [ "$directive" = "LINK" ]; then
-            rest="${line#* }"
-            src="${rest%% -> *}"
-            [ -e "$(dirname "$conf")/$src" ] || bad "$tool/install.conf: LINK source '$src' missing"
+# Goes through the list in links.sh, but checks each link in $HOME instead of
+# making it. Runs in a subshell so the real symlink function is untouched.
+check_links() (
+    fail=0
+    symlink() {
+        local src="$DOTFILES_ROOT/$1" dest="$2" target
+        [ -e "$src" ] || bad "links.sh points at missing $src"
+        if [ -L "$dest" ]; then
+            target="$(readlink "$dest")"
+            [ "$target" = "$src" ] || bad "$dest points at $target, not $src - run ./setup.sh"
+        elif [ -e "$dest" ]; then
+            bad "$dest is a real file, so $src is unused - back it up and run ./setup.sh"
+        else
+            bad "$dest is not linked - run ./setup.sh"
         fi
-    done < "$conf"
-done
-[ "$fail" -eq 0 ] && ok "repo install.conf files parse and their LINK sources exist"
+    }
+    all_links
+    exit "$fail"
+)
 
-# --- 2. apply_declared_installs, exercised end to end against fixtures -----
+real_home="$HOME"
 sandbox="$(mktemp -d)"
 fixtures="$(mktemp -d)"
 trap 'rm -rf "$sandbox" "$fixtures"' EXIT
 
-mkdir -p "$fixtures/widget"
-echo "payload" > "$fixtures/widget/file.txt"
-cat > "$fixtures/widget/install.conf" <<'EOF'
-LINK file.txt -> ~/.widget/file.txt
-POST touch post-ran.marker
-EOF
+# --- 1. symlink's rules, against a small fixture repo -----------------------
+mkdir -p "$fixtures/app"
+echo "payload" > "$fixtures/app/config"
+echo "mine" > "$sandbox/keepme"
+DOTFILES_ROOT="$fixtures"
 
-mkdir -p "$fixtures/other-os-only"
-echo "payload" > "$fixtures/other-os-only/file.txt"
-cat > "$fixtures/other-os-only/install.conf" <<'EOF'
-PLATFORM never-a-real-platform
-LINK file.txt -> ~/.other-os-only/file.txt
-EOF
+symlink app/config "$sandbox/a b/config" >/dev/null
+if [ "$(readlink "$sandbox/a b/config")" = "$fixtures/app/config" ]; then
+    ok "symlink links a file, creating parent folders (path with a space)"
+else
+    bad "symlink did not create the expected link"
+fi
 
-mkdir -p "$fixtures/clobber-guard"
-echo "payload" > "$fixtures/clobber-guard/file.txt"
-mkdir -p "$sandbox/.clobber-guard"
-echo "pre-existing real file, must survive" > "$sandbox/.clobber-guard/file.txt"
-cat > "$fixtures/clobber-guard/install.conf" <<'EOF'
-LINK file.txt -> ~/.clobber-guard/file.txt
-EOF
+# Twice: without ln -n the second run would put a link inside the folder.
+symlink app "$sandbox/app" >/dev/null
+symlink app "$sandbox/app" >/dev/null
+if [ "$(readlink "$sandbox/app")" = "$fixtures/app" ] && [ ! -e "$fixtures/app/app" ]; then
+    ok "symlink links a folder and can be re-run"
+else
+    bad "symlink did not link the folder cleanly on a re-run"
+fi
 
-real_home="$HOME"
+symlink app/config "$sandbox/keepme" >/dev/null
+if [ ! -L "$sandbox/keepme" ] && [ "$(cat "$sandbox/keepme")" = "mine" ]; then
+    ok "symlink leaves an existing real file alone"
+else
+    bad "symlink clobbered an existing real file"
+fi
+
+missing_out="$(symlink app/nope "$sandbox/nope")"
+if [ ! -L "$sandbox/nope" ] && [[ "$missing_out" == *"missing"* ]]; then
+    ok "symlink warns about a missing source and carries on"
+else
+    bad "symlink mishandled a missing source"
+fi
+
+DOTFILES_ROOT="$ROOT"
+rm -rf "$sandbox"
+mkdir -p "$sandbox"
+
+# --- 2. The real list and post-install steps, in the sandbox $HOME ----------
 HOME="$sandbox"
-apply_declared_installs "$fixtures" >/dev/null
-HOME="$real_home"
 
-if [ -L "$sandbox/.widget/file.txt" ] && [ "$(cat "$sandbox/.widget/file.txt")" = "payload" ]; then
-    ok "LINK creates a symlink to the declared source"
-else
-    bad "LINK did not create the expected symlink"
-fi
-
-if [ -f "$fixtures/widget/post-ran.marker" ]; then
-    ok "POST runs with CWD set to the tool's own directory"
-else
-    bad "POST did not run (or ran with the wrong CWD)"
-fi
-
-if [ ! -e "$sandbox/.other-os-only" ]; then
-    ok "PLATFORM gate skips LINK/POST on a non-matching platform"
-else
-    bad "PLATFORM gate failed to skip a non-matching platform"
-fi
-
-if [ "$(cat "$sandbox/.clobber-guard/file.txt")" = "pre-existing real file, must survive" ]; then
-    ok "LINK leaves a pre-existing real file alone instead of clobbering it"
-else
-    bad "LINK clobbered a pre-existing real file"
-fi
-
-# --- 3. --dry-run never touches anything, and non-interactive runs refuse
-#        to sync Homebrew packages without --yes -----------------------------
-mkdir -p "$fixtures/dry-widget"
-echo "payload" > "$fixtures/dry-widget/file.txt"
-cat > "$fixtures/dry-widget/install.conf" <<'EOF'
-LINK file.txt -> ~/.dry-widget/file.txt
-POST touch dry-post-ran.marker
-EOF
-
-real_home="$HOME"
-HOME="$sandbox"
 DRY_RUN=1
-apply_declared_installs "$fixtures" >/dev/null
+all_links >/dev/null
+post_install >/dev/null
 DRY_RUN=0
-HOME="$real_home"
-
-if [ ! -e "$sandbox/.dry-widget" ] && [ ! -f "$fixtures/dry-widget/dry-post-ran.marker" ]; then
-    ok "DRY_RUN=1 skips LINK and POST entirely"
+if [ -z "$(ls -A "$sandbox")" ]; then
+    ok "--dry-run makes no links and runs no post-install steps"
 else
-    bad "DRY_RUN=1 still made a real change"
+    bad "--dry-run still made a real change"
 fi
 
+all_links >/dev/null
+if check_links; then
+    ok "every link in links.sh can be made on a fresh machine"
+else
+    bad "links.sh does not link cleanly into an empty home folder"
+fi
+
+rm "$sandbox/.zshrc"
+if check_links >/dev/null; then
+    bad "check_links missed a removed link"
+else
+    ok "check_links reports a removed link"
+fi
+
+echo "mine" > "$sandbox/.omp/agent/config.yml"
+post_install >/dev/null
+if [ "$(cat "$sandbox/.omp/agent/config.yml")" = "mine" ]; then
+    ok "post_install leaves an existing omp config alone"
+else
+    bad "post_install overwrote an existing omp config"
+fi
+
+HOME="$real_home"
+
+# --- 3. Non-interactive runs refuse to sync Homebrew packages without --yes -
 if ! (echo | FORCE_YES=0 confirm_or_abort "test prompt" >/dev/null 2>&1); then
     ok "confirm_or_abort refuses on a non-interactive stdin without --yes"
 else
     bad "confirm_or_abort proceeded on a non-interactive stdin without --yes"
 fi
 
-# --- 4. `LINK . -> dest` links the tool directory itself, and an existing
-#        real file at dest is left alone (the shape every ~/.config/<app>
-#        entry now uses). -----------------------------------------------------
-dot_root="$(mktemp -d)"
-dot_target="$(mktemp -d)"
-mkdir -p "$dot_root/app"
-echo "payload" > "$dot_root/app/config"
-printf 'LINK . -> ~/.config/app\nLINK config -> ~/keepme\n' > "$dot_root/app/install.conf"
-echo "mine" > "$dot_target/keepme"
-
-DRY_RUN=0
-HOME="$dot_target"
-( apply_declared_installs "$dot_root" >/dev/null 2>&1 )
-HOME="$real_home"
-
-if [ "$(readlink "$dot_target/.config/app")" = "$dot_root/app" ]; then
-    ok "LINK . links the tool directory itself"
-else
-    bad "LINK . did not link $dot_target/.config/app to the tool directory"
-fi
-
-if [ ! -L "$dot_target/keepme" ] && [ "$(cat "$dot_target/keepme")" = "mine" ]; then
-    ok "LINK leaves an existing real file alone"
-else
-    bad "LINK clobbered an existing real file"
-fi
-
-rm -rf "$dot_root" "$dot_target"
-
-# --- 5. The docs/ pages are not stale w.r.t. the configs they document --------------
+# --- 4. The docs/ pages are not stale w.r.t. the configs they document --------------
 # The generated regions of docs/keybindings.html and docs/index.html come from the tracked configs. --check
 # regenerates in memory and diffs, so this never modifies the repo. ----------------
 
@@ -165,7 +139,7 @@ else
     printf '%s\n' "$keybindings_check_out" | { grep '⚠️' || true; } | sed 's/^/     /'
 fi
 
-# --- 6. Transparent mode is wired up (see CONTEXT.md) ------------------------------
+# --- 5. Transparent mode is wired up (see CONTEXT.md) ------------------------------
 # Read-only: checks the Ghostty include, the command on PATH, and that the real state
 # file (if any) holds a valid value and Ghostty's generated include agrees with it.
 if grep -qx 'config-file = ?transparent-mode.conf' "$ROOT/ghostty/config"; then
@@ -199,43 +173,14 @@ else
     esac
 fi
 
-# --- 7. Every declared link is in place in the real $HOME ----------------------------
+# --- 6. Every link is in place in the real $HOME -------------------------------------
 # Read-only. setup.sh leaves an existing real file alone with only a warning, so
 # without this the repo's copy can sit unused.
-links_ok=1
-for conf in "$ROOT"/*/install.conf; do
-    [ -f "$conf" ] || continue
-    dir="$(dirname "$conf")"
-    platform=""
-    while IFS= read -r raw || [ -n "$raw" ]; do
-        line="$(_install_conf_normalize "$raw")"
-        [ -z "$line" ] && continue
-        directive="${line%% *}"
-        rest="${line#* }"
-        [ "$directive" = "PLATFORM" ] && platform="$rest"
-        [ "$directive" = "LINK" ] || continue
-        if [ -n "$platform" ] && [ "$platform" != "$(_dotfiles_os)" ]; then
-            continue
-        fi
-        src="${rest%% -> *}"
-        dest="${rest#* -> }"
-        dest="${dest/#\~/$HOME}"
-        abs_src="$dir/$src"
-        [ "$src" = "." ] && abs_src="$dir"
-
-        if [ -L "$dest" ]; then
-            target="$(readlink "$dest")"
-            [ "$target" = "$abs_src" ] && continue
-            bad "$dest points at $target, not $abs_src - run ./setup.sh"
-        elif [ -e "$dest" ]; then
-            bad "$dest is a real file, so $abs_src is unused - back it up and run ./setup.sh"
-        else
-            bad "$dest is not linked - run ./setup.sh"
-        fi
-        links_ok=0
-    done < "$conf"
-done
-[ "$links_ok" -eq 1 ] && ok "every declared link is in place"
+if check_links; then
+    ok "every link is in place"
+else
+    fail=1
+fi
 
 echo
 if [ "$fail" -eq 0 ]; then

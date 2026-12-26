@@ -12,7 +12,7 @@ to the clipboard or push them to the forge.
 
 ## 1. How this is wired
 
-`tuicr/install.conf` links the whole directory — not per file — so a future `themes/` folder
+`links.sh` links the whole directory — not per file — so a future `themes/` folder
 comes along for free:
 
 ```
