@@ -106,7 +106,6 @@ ensure_git_hooks() {
 _dotfiles_os() {
     case "$(uname -s)" in
         Darwin) echo darwin ;;
-        Linux) echo linux ;;
         *) echo other ;;
     esac
 }
