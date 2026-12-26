@@ -1032,6 +1032,7 @@
 <tr data-mode="t"><td class="k"><kbd>&lt;Esc&gt;</kbd></td><td class="w">Exit terminal mode</td><td class="s">t</td></tr>
 <tr data-mode="n"><td class="k"><kbd>&lt;S-C-d&gt;</kbd></td><td class="w">inline function</td><td class="s">n</td></tr>
 <tr data-mode="n"><td class="k"><kbd>&lt;S-C-u&gt;</kbd></td><td class="w">inline function</td><td class="s">n</td></tr>
+<tr data-mode="plugin"><td class="k"><kbd>&lt;c-f&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
 <tr data-mode="plugin"><td class="k"><kbd>&lt;c-h&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
 <tr data-mode="plugin"><td class="k"><kbd>&lt;c-j&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
 <tr data-mode="plugin"><td class="k"><kbd>&lt;c-k&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
@@ -1169,8 +1170,8 @@
       <p><code>split-window -h</code> puts panes side by side. <code>-v</code> stacks them.</p></div>
     <div class="gotcha"><strong>Space does nothing alone in Neovim</strong>
       <p>It is the leader key. A bare Space waits for the next key.</p></div>
-    <div class="gotcha"><strong>prefix + <kbd>Ctrl</kbd>+<kbd>r</kbd> restores a session</strong>
-      <p>The config also binds it to the yazi file manager, but tmux-resurrect loads later and takes the key, so yazi cannot be opened from any key.</p></div>
+    <div class="gotcha"><strong>In tmux, prefix + <kbd>Alt</kbd>+<kbd>r</kbd> restores a session</strong>
+      <p>tmux-resurrect normally uses <kbd>Ctrl</kbd>+<kbd>r</kbd>. Here that key opens yazi, the same as in Rex.</p></div>
     <div class="gotcha"><strong>In Rex, <kbd>Ctrl</kbd>+<kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> move between panes</strong>
       <p>Programs don&rsquo;t get these keys, except Neovim. In Claude Code use <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line, and in the shell type <code>clear</code>.</p></div>
     <div class="gotcha"><strong>prefix + <kbd>j</kbd> joins a pane</strong>

@@ -99,7 +99,7 @@ hand-written. Run <code>./update-keybindings.sh --check</code> to verify it is c
     <tr><td>New session popup</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>n</kbd></td><td>tmux, Rex</td></tr>
     <tr><td>Lazygit popup</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>y</kbd></td><td>tmux, Rex</td></tr>
     <tr><td>Session picker</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>j</kbd>, <kbd>prefix</kbd>+<kbd>w</kbd></td><td>tmux, Rex</td></tr>
-    <tr><td>Restore session (tmux-resurrect)</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>r</kbd></td><td>tmux &mdash; <strong>not</strong> yazi, see <a href="#gotchas">Gotchas</a></td></tr>
+    <tr><td>Restore session (tmux-resurrect)</td><td><kbd>prefix</kbd>+<kbd>Alt</kbd>+<kbd>r</kbd></td><td>tmux</td></tr>
     <tr><td>Scratch shell popup</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>t</kbd></td><td>tmux, Rex</td></tr>
     <tr><td>Edit <code>~/.zshrc</code> in nvim</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>z</kbd></td><td>tmux, Rex</td></tr>
     <tr><td>Focus pane</td><td><kbd>prefix</kbd>+<kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd>, <kbd>Shift</kbd>+arrows</td><td>tmux, Rex</td></tr>
@@ -107,7 +107,7 @@ hand-written. Run <code>./update-keybindings.sh --check</code> to verify it is c
     <tr><td>Split stacked</td><td><kbd>prefix</kbd>+<kbd>s</kbd>, <kbd>prefix</kbd>+<kbd>'</kbd></td><td>tmux, Rex</td></tr>
     <tr><td>Next / previous window</td><td><kbd>prefix</kbd>+<kbd>n</kbd>/<kbd>p</kbd>, <kbd>Ctrl</kbd>+<kbd>Right</kbd>/<kbd>Left</kbd></td><td>tmux, Rex</td></tr>
     <tr><td>Reload tmux / Rex config</td><td><kbd>prefix</kbd>+<kbd>r</kbd></td><td>tmux, Rex</td></tr>
-    <tr><td>Yazi popup</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>r</kbd></td><td>Rex (in tmux this key restores a session instead)</td></tr>
+    <tr><td>Yazi popup</td><td><kbd>prefix</kbd>+<kbd>Ctrl</kbd>+<kbd>r</kbd></td><td>tmux, Rex</td></tr>
     <tr><td>Move between panes and Neovim splits</td><td><kbd>Ctrl</kbd>+<kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd></td><td>Rex, Neovim</td></tr>
     <tr><td>Resize pane (repeats until <kbd>Esc</kbd>)</td><td><kbd>prefix</kbd>+<kbd>Shift</kbd>+arrows</td><td>Rex</td></tr>
     <tr><td>Focus window</td><td><kbd>Alt</kbd>+<kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd></td><td>AeroSpace</td></tr>
@@ -923,6 +923,7 @@ table-literal key lists.</p>
 <tr data-mode="t"><td class="k"><kbd>&lt;Esc&gt;</kbd></td><td class="w">Exit terminal mode</td><td class="s">t</td></tr>
 <tr data-mode="n"><td class="k"><kbd>&lt;S-C-d&gt;</kbd></td><td class="w">inline function</td><td class="s">n</td></tr>
 <tr data-mode="n"><td class="k"><kbd>&lt;S-C-u&gt;</kbd></td><td class="w">inline function</td><td class="s">n</td></tr>
+<tr data-mode="plugin"><td class="k"><kbd>&lt;c-f&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
 <tr data-mode="plugin"><td class="k"><kbd>&lt;c-h&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
 <tr data-mode="plugin"><td class="k"><kbd>&lt;c-j&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
 <tr data-mode="plugin"><td class="k"><kbd>&lt;c-k&gt;</kbd></td><td class="w">-</td><td class="s">plugin</td></tr>
@@ -986,21 +987,14 @@ is defined in <code>zsh/.local/share/zsh/functions.zsh</code>.</p>
     <code>prefix</code>+<kbd>'</kbd> &mdash; <strong>stacks</strong> them. The flag names
     the direction of the split operation, not the arrangement you end up looking at.</li>
 
-  <li><strong>Neovim's Space is the leader, and is also remapped to nothing.</strong>
-    <code>nvim/lua/config/customize.lua</code> sets <code>vim.g.mapleader = " "</code> and
-    maps <code>&lt;Space&gt;</code> to an empty right-hand side, so a bare Space is the
-    leader prefix rather than an insert-mode space.</li>
+  <li><strong>Neovim's Space is the leader.</strong> LazyVim sets it, so in normal mode a bare
+    Space waits for the next key.</li>
 
-  <li><strong>The <code>prefix</code>+<kbd>Ctrl</kbd>+<kbd>r</kbd> yazi popup is dead.</strong>
-    <a href="../tmux/.tmux.conf">tmux/.tmux.conf</a> binds <code>C-r</code> to a yazi popup at
-    line 133, but the same file loads tpm at line 274, and tmux-resurrect binds <code>C-r</code>
-    to its restore script when it loads &mdash; <em>after</em> the config's own binding. The
-    plugin wins, so <code>prefix</code>+<kbd>Ctrl</kbd>+<kbd>r</kbd> restores a session
-    rather than opening a file picker, and yazi is not reachable from any binding.
-    <code>tmux -f ~/.tmux.conf list-keys -T prefix</code> shows the effective binding, which
-    is how this was found; the config file alone still claims yazi. Rebinding <code>C-r</code>
-    after the tpm line, or moving yazi to an unbound key, would fix it &mdash; left alone here
-    because this repo only documents its configuration.</li>
+  <li><strong>In tmux, <code>prefix</code>+<kbd>Alt</kbd>+<kbd>r</kbd> restores a session.</strong>
+    tmux-resurrect normally uses <kbd>Ctrl</kbd>+<kbd>r</kbd>, which would take the key from the
+    yazi popup. <a href="../tmux/.tmux.conf">tmux/.tmux.conf</a> moves it with
+    <code>@resurrect-restore</code>, so <code>prefix</code>+<kbd>Ctrl</kbd>+<kbd>r</kbd> opens
+    yazi in both tmux and Rex.</li>
 
   <li><strong>In Rex, <kbd>Ctrl</kbd>+<kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> no
     longer reach programs.</strong> Rex catches them to move between panes, and only lets
@@ -1043,7 +1037,7 @@ doesn&rsquo;t actually control.</p>
   <thead><tr><th>Tool</th><th>Reached from</th><th>Keys documented at</th></tr></thead>
   <tbody>
     <tr><td>lazygit</td><td><code>prefix</code>+<kbd>Ctrl</kbd>+<kbd>y</kbd> (tmux and Rex)</td><td><a href="https://github.com/jesseduffield/lazygit/blob/master/docs/keybindings/Keybindings_en.md">jesseduffield/lazygit</a></td></tr>
-    <tr><td>yazi</td><td>Rex: <code>prefix</code>+<kbd>Ctrl</kbd>+<kbd>r</kbd>. tmux: not reachable &mdash; see Gotchas</td><td><a href="https://github.com/sxyazi/yazi/blob/main/docs/configuration.md">sxyazi/yazi</a></td></tr>
+    <tr><td>yazi</td><td><code>prefix</code>+<kbd>Ctrl</kbd>+<kbd>r</kbd> in tmux and Rex</td><td><a href="https://github.com/sxyazi/yazi/blob/main/docs/configuration.md">sxyazi/yazi</a></td></tr>
     <tr><td>fzf</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd> widget, <code>prefix</code>+<kbd>Ctrl</kbd>+<kbd>j</kbd> picker</td><td><a href="https://github.com/junegunn/fzf/blob/master/CHANGELOG.md">junegunn/fzf</a></td></tr>
   </tbody>
 </table>

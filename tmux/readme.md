@@ -77,6 +77,7 @@ tmux source-file ~/.tmux.conf
 # Ctrl-a v/s    - Split panes
 # Ctrl-a C-y    - Lazygit popup
 # Ctrl-a C-r    - Yazi file manager popup
+# Ctrl-a M-r    - Restore saved session (Alt+r)
 # Ctrl-a C-t    - Terminal popup
 # Ctrl-a C-n    - New session popup
 # Ctrl-a C-j    - Session switcher popup

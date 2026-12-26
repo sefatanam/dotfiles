@@ -189,15 +189,20 @@ if command -v tmux >/dev/null 2>&1; then
         *) echo "❌ tmux: double-quote split key mislabelled: $dq"; check 1 ;;
     esac
 
-    # C-r is declared as a yazi popup but tmux-resurrect overrides it when tpm loads.
-    # Introspection must report the effective binding, not the config's intent.
+    # j is bound twice in the config and the later binding wins. Introspection must
+    # report the effective binding, not just the first one written.
+    jrow=$(printf '%s\n' "$t" | grep "^j${tab}")
+    case "$jrow" in
+        *join-pane*)   echo "✅ tmux: j reports the effective binding (join-pane)"; check 0 ;;
+        *)             echo "❌ tmux: j does not report the effective binding: $jrow"; check 1 ;;
+    esac
+
+    # tmux-resurrect restores on C-r by default. The config moves it to M-r, so C-r
+    # must stay on yazi whether or not the plugins are installed.
     crow=$(printf '%s\n' "$t" | grep -F "C-r${tab}")
     case "$crow" in
-        *resurrect*) echo "✅ tmux: C-r reports effective resurrect binding, not yazi"
-                     check 0 ;;
-        *yazi*)      echo "❌ tmux: C-r reported as yazi - config read, not effective keymap"
-                     check 1 ;;
-        *)           echo "❌ tmux: C-r row missing"; check 1 ;;
+        *yazi*)      echo "✅ tmux: C-r opens yazi"; check 0 ;;
+        *)           echo "❌ tmux: C-r does not open yazi: $crow"; check 1 ;;
     esac
 else
     echo "⏭  tmux not installed - skipping introspection tests"
