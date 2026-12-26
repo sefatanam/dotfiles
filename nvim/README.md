@@ -58,25 +58,3 @@ per-mode narrative for the custom keymaps in `customize.lua`.
 | Command | Action |
 | --- | --- |
 | `:TOhtml` | Render the current buffer to HTML and save it to `~/Downloads/<file>-ShareBySefat.html` |
-
-## VS Code (`vim.g.vscode`)
-
-When running inside the [VSCode Neovim extension](https://github.com/vscode-neovim/vscode-neovim),
-a separate set of keymaps forwards to VS Code commands instead:
-
-| Key | Action |
-| --- | --- |
-| `<leader>t` | Toggle terminal |
-| `<leader>b` | Toggle breakpoint |
-| `<leader>d` | Show hover |
-| `<leader>a` | Quick fix |
-| `<leader>sp` | Show problems panel |
-| `<leader>cn` | Clear all notifications |
-| `<leader>ff` | Quick open |
-| `<leader>cp` | Show command palette |
-| `<leader>pr` | Run code (Code Runner) |
-| `<leader>fd` | Format document |
-
-The buffer/split keymaps (`<S-Tab>`, `<Tab>`, `te`, `hs`, `vs`) and the `zR`/`zM`
-fold keymaps are skipped in VS Code mode, since those rely on plugins that
-aren't loaded there.

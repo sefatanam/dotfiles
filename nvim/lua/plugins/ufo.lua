@@ -4,9 +4,6 @@ return {
   -- Ensure 'promise-async' is installed as a dependency
   dependencies = { "kevinhwang91/promise-async" },
 
-  -- Only load nvim-ufo when NOT running inside VSCode
-  cond = not vim.g.vscode,
-
   -- @REVIEW: Changed to BufReadPost for lazy loading
   event = "BufReadPost",
 

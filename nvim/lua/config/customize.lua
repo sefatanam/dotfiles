@@ -24,11 +24,9 @@ map("n", "<leader>jt", "<cmd>/template:<cr><cmd>nohl<cr>", { unique = true, desc
 map("n", "<leader>js", "<cmd>/style.:<cr><cmd>nohl<cr>", { unique = true, desc = "Jump to styles" })
 map("n", "<leader>jc", "<cmd>/Component {<cr><cmd>nohl<cr>", { unique = true, desc = "Jump to component" })
 
-if not vim.g.vscode then
-  -- ufo
-  map("n", "zR", require("ufo").openAllFolds)
-  map("n", "zM", require("ufo").closeAllFolds)
-end
+-- ufo
+map("n", "zR", require("ufo").openAllFolds)
+map("n", "zM", require("ufo").closeAllFolds)
 
 vim.api.nvim_create_user_command("TOhtml", function()
   local tohtml = require("tohtml")
@@ -48,42 +46,15 @@ vim.api.nvim_create_user_command("TOhtml", function()
   end
 end, {})
 
-if not vim.g.vscode then
-  -- Map H to previous buffer
-  map("n", "<S-Tab>", ":bprev<CR>", { desc = "Previous buffer", silent = true, unique = true })
-  -- Map L to next buffer
-  map("n", "<Tab>", ":bnext<CR>", { desc = "Next buffer", silent = true, unique = true })
-  -- New tab
-  map("n", "te", ":tabedit")
-  -- Split window
-  map("n", "hs", ":split<Return>", { desc = "Horizontal Split", silent = true, unique = true })
-  map("n", "vs", ":vsplit<Return>", { desc = "Verticle Split", silent = true, unique = true })
-end
-
-if vim.g.vscode then
-  local keymap = vim.keymap.set
-  local opts = {
-    noremap = true,
-    silent = true,
-  }
-
-  -- remap leader key
-  keymap("n", "<Space>", "", opts)
-  vim.g.mapleader = " "
-  vim.g.maplocalleader = " "
-
-  -- general keymaps
-  keymap({ "n", "v" }, "<leader>t", "<cmd>lua require('vscode').action('workbench.action.terminal.toggleTerminal')<CR>")
-  keymap({ "n", "v" }, "<leader>b", "<cmd>lua require('vscode').action('editor.debug.action.toggleBreakpoint')<CR>")
-  keymap({ "n", "v" }, "<leader>d", "<cmd>lua require('vscode').action('editor.action.showHover')<CR>")
-  keymap({ "n", "v" }, "<leader>a", "<cmd>lua require('vscode').action('editor.action.quickFix')<CR>")
-  keymap({ "n", "v" }, "<leader>sp", "<cmd>lua require('vscode').action('workbench.actions.view.problems')<CR>")
-  keymap({ "n", "v" }, "<leader>cn", "<cmd>lua require('vscode').action('notifications.clearAll')<CR>")
-  keymap({ "n", "v" }, "<leader>ff", "<cmd>lua require('vscode').action('workbench.action.quickOpen')<CR>")
-  keymap({ "n", "v" }, "<leader>cp", "<cmd>lua require('vscode').action('workbench.action.showCommands')<CR>")
-  keymap({ "n", "v" }, "<leader>pr", "<cmd>lua require('vscode').action('code-runner.run')<CR>")
-  keymap({ "n", "v" }, "<leader>fd", "<cmd>lua require('vscode').action('editor.action.formatDocument')<CR>")
-end
+-- Map H to previous buffer
+map("n", "<S-Tab>", ":bprev<CR>", { desc = "Previous buffer", silent = true, unique = true })
+-- Map L to next buffer
+map("n", "<Tab>", ":bnext<CR>", { desc = "Next buffer", silent = true, unique = true })
+-- New tab
+map("n", "te", ":tabedit")
+-- Split window
+map("n", "hs", ":split<Return>", { desc = "Horizontal Split", silent = true, unique = true })
+map("n", "vs", ":vsplit<Return>", { desc = "Verticle Split", silent = true, unique = true })
 
 -- LSP rename variable across file
 map("n", "<leader>vr", vim.lsp.buf.rename, { desc = "Rename variable (LSP)", noremap = true, silent = true })

@@ -412,8 +412,8 @@ render_nvim_rows() {
             gsub(/<leader>/, "SPACE", k)
             return k
         }
-        # Call form. `map` and `keymap` are local aliases for vim.keymap.set
-        # (customize.lua:5, :64), so both spellings appear. Mode is arg 1, key arg 2.
+        # Call form. `map` (customize.lua:5) and `keymap` are the usual local aliases
+        # for vim.keymap.set, so accept both. Mode is arg 1, key arg 2.
         /(^|[^.[:alnum:]_])(map|keymap)\(/ || /vim\.keymap\.set\(/ {
             line = $0
             sub(/^[ \t]+/, "", line)
