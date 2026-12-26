@@ -54,7 +54,7 @@ cp zsh/.local/share/zsh/local.zsh.example zsh/.local/share/zsh/local.zsh
 
 - **Apps:** Rex, AeroSpace, Alacritty, WezTerm and tuicr. Their configs are linked already, so
   install only the ones you use.
-- **Node:** use `fnm` or `volta`, then run `./setup.sh` again. The Claude Code status line needs it.
+- **Node:** run `volta install node`, then `./setup.sh` again. The Claude Code status line needs it.
 
 ### 5. Finish the manual steps
 
@@ -193,6 +193,5 @@ used there.
 
 ### Not handled by setup
 
-- **VS Code profiles:** in VS Code, go to Profiles → Import Profile and pick a file from `vscode/`.
 - **Linux dev container:** see [devcontainer/README.md](devcontainer/README.md).
 - **Command-line options:** `./setup.sh --help`. Use `--yes` to install packages without being asked.

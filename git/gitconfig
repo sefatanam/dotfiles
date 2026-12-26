@@ -55,13 +55,10 @@
   gpgsign = true
 
 [diff]
-	tool = vscode
+	tool = nvimdiff
 	mnemonicprefix = true
 	algorithm = histogram
   colorMoved = default
-
-[difftool "vscode"]
-	cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
 
 [rerere]
 	enabled = true

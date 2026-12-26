@@ -120,14 +120,13 @@ Signing is currently **off**; these keys just pre-wire it.
 To switch to SSH signing later: set `gpg.format = ssh`, `user.signingkey = ~/.ssh/id_ed25519.pub`,
 `commit.gpgSign = true`, and point `allowedSignersFile` at a real file.
 
-### `[diff]`, `[difftool "vscode"]`
+### `[diff]`
 
 | Key | Value | What it does |
 |---|---|---|
-| `diff.tool` | `vscode` | Which tool `git difftool` opens. Plain `git diff` is unaffected. |
+| `diff.tool` | `nvimdiff` | Which tool `git difftool` opens: Neovim, side by side. Plain `git diff` is unaffected. |
 | `diff.mnemonicprefix` | `true` | Labels diff sides with mnemonic letters — `i/` index, `w/` working tree, `c/` commit, `o/` object — instead of `a/` and `b/`. Easier to read; note patches you export look different. `git apply` copes (it strips one path component), but a tool that hard-codes `a/`…`b/` may not — pass `-c diff.mnemonicprefix=false` when generating a patch for such a tool. |
 | `diff.algorithm` | `patience` | Diff algorithm. Patience produces far more readable hunks than the default `myers` when blocks of code move or braces line up, at a small speed cost. |
-| `difftool.vscode.cmd` | `code --wait --diff "$LOCAL" "$REMOTE"` | The exact command run for `git difftool`. `--wait` blocks git until the VS Code tab is closed; `$LOCAL`/`$REMOTE` are the temp files git hands the tool. **Both operands are required** — without them VS Code opens with nothing. |
 
 ### `[merge]`, `[mergetool]`
 
@@ -504,7 +503,7 @@ Confirm the link chain is intact: `readlink -f ~/.gitconfig` must print
 `/Users/anam/.dotfiles/git/gitconfig`. If it prints something else, re-run `~/.dotfiles/setup.sh`.
 
 **`git difftool` / `git mergetool` opens nothing**
-The configured tools must be installed: `code` (VS Code CLI) for diffs, `nvim` for merges.
+Both use Neovim, so `nvim` must be installed.
 `git mergetool --tool-help` lists every backend git can find on this machine.
 
 **Everything in a repo shows as modified after cloning on Windows**
